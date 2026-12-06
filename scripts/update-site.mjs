@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_FILES = [
-  'index.html', 'comparer.html', 'viewer.html', 'cleaner.html', 'cite.html', 'about.html',
+  'index.html', 'comparer.html', 'viewer.html', 'cleaner.html', 'cite.html', 'about.html', 'data.html',
   'README.md', 'CITATION.cff', 'tools/comparer.html', 'tools/viewer.html', 'tools/cleaner.html',
 ];
 // A tool that has never been released carries the placeholders <TOOL>-VERSION and <TOOL>-FILETAG

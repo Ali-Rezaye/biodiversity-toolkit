@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use these tools, please cite them as below."
 type: software
 title: "Biodiversity Toolkit: Checklist Comparer, Phylogenetic Checklist Viewer and Checklist Cleaner"
-version: "viewer-v50-comparer-v1.17-cleaner-v1.2"
-date-released: 2026-11-23
+version: "viewer-v51-comparer-v1.17-cleaner-v1.2"
+date-released: 2026-12-06
 authors:
   - family-names: Rezaye
     given-names: Ali
@@ -24,7 +24,7 @@ abstract: >-
   matrix, clustering by three methods, a name check that flags look-alike spellings but does not
   validate names, and a taxon-area fit with its plot. The Phylogenetic Checklist Viewer
   arranges a plant checklist in the order of current phylogenetic classifications (APG V for
-  angiosperms, PPG I for ferns and lycophytes, Yang et al. 2022 for gymnosperms, BPG 2024 for
+  angiosperms, PPG v2.1.1 for ferns and lycophytes, Yang et al. 2022 for gymnosperms, BPG 2024 for
   bryophytes; 706 families), shows present and absent families and each family's share of
   the checklist and of world diversity, and compares checklists in the same way as the
   Checklist Comparer. The Checklist Cleaner applies one table of name corrections
