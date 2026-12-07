@@ -35,7 +35,7 @@ Rezaye A, Barkworth ME (2026). *Phylogenetic Checklist Viewer* (Version v52) [Co
 
 Rezaye A, Barkworth ME (2026). *Checklist Cleaner* (Version v1.2) [Computer software]. https://ali-rezaye.github.io/biodiversity-toolkit/
 
-DOI: to be added on release via Zenodo.
+DOI: https://doi.org/10.5281/zenodo.24935284 (all versions)
 
 A paper describing the tools is in preparation. The file [CITATION.cff](CITATION.cff) holds the
 citation in a standard form; GitHub's "Cite this repository" button reads it.

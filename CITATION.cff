@@ -3,6 +3,7 @@ message: "If you use these tools, please cite them as below."
 type: software
 title: "Biodiversity Toolkit: Checklist Comparer, Phylogenetic Checklist Viewer and Checklist Cleaner"
 version: "viewer-v52-comparer-v1.17-cleaner-v1.2"
+doi: "10.5281/zenodo.24935284"
 date-released: 2026-12-07
 authors:
   - family-names: Rezaye
