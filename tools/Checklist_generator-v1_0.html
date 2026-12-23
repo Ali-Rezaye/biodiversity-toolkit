@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<!--
+  Checklist Generator v1.0
+  Copyright (C) 2026 Somaliland Biodiversity Foundation
+  Authors: Mary E. Barkworth, Ali Rezaye
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist Generator — one GBIF download, many checklists</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#f4f1ea;--ink:#23211c;--ink-soft:#5b5852;--rule:#d6cfbe;--rule2:#e6e0d1;
+ --ui:#12556e;--ui-hi:#17698a;--ui-face:#e9e3d5;
+ --serif:Georgia,'Iowan Old Style',serif;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 24px 90px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:20px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+ color:var(--ink-soft);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,4.2vw,40px);line-height:1.06;
+ margin:0 0 10px;letter-spacing:-.01em}
+h1.statement{font-size:clamp(22px,3vw,30px);line-height:1.22}
+.lede{font-size:16.5px;color:var(--ink-soft);max-width:70ch;margin:0}
+.startbar{background:#eef4f7;border:1px solid #c5d8e2;border-left:4px solid var(--ui);
+ border-radius:6px;padding:12px 15px;margin:0 0 20px;font-size:13.5px;line-height:1.65}
+.startbar b{color:var(--ui)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+ background:var(--ui);color:#fff;border:0;padding:9px 14px;cursor:pointer;border-radius:7px;
+ box-shadow:0 1px 0 #00000026,inset 0 1px 0 #ffffff2e}
+.btn:hover{background:var(--ui-hi)}
+.btn:disabled,.btn:disabled:hover{opacity:.38;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ui);border:1.5px solid var(--ui);box-shadow:none}
+.btn.ghost:hover{background:#12556e14}
+.btn:focus-visible{outline:2px solid var(--ui-hi);outline-offset:2px}
+h2{font-family:var(--serif);font-size:22px;margin:34px 0 6px;font-weight:600}
+h2:first-of-type{margin-top:26px}
+h2 .step{color:var(--ui)}
+h3.sub{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 4px}
+.sect{font-size:14px;color:var(--ink-soft);max-width:78ch;margin:0 0 14px}
+.note{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin:6px 0 12px;line-height:1.65}
+.warn{background:#fcf1dc;border-left:3px solid #d08a2c;padding:9px 12px;font-size:13px;
+ color:#7a4f10;margin:0 0 14px;max-width:80ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin:8px 0 16px}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:right;white-space:nowrap}
+th{background:#efeade;font-weight:600}
+td.name,th.name{text-align:left;font-family:var(--serif);font-size:13px}
+td.l,th.l{text-align:left}
+td.wide{white-space:normal;min-width:180px;max-width:320px;text-align:left;overflow-wrap:anywhere}
+tr.tot td{font-weight:600;background:#f6f3ec}
+table.mini{font-size:12px;margin:8px 0 14px}
+table.mini td,table.mini th{text-align:left}
+table.mini td.n{text-align:right}
+.hl{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--ui);border-radius:6px;padding:10px 14px;margin:2px 0 18px;font-size:13.5px;line-height:1.75}
+.hl b{font-family:var(--mono);font-size:12px}
+.hl .warnline{color:#7a4f10}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:12px 15px;margin:4px 0 16px}
+.rule{background:#f6f3ec;border-left:3px solid var(--ui);border-radius:4px;padding:9px 13px;margin:10px 0 4px;font-size:13.5px;line-height:1.7;max-width:96ch}
+.rule ol{margin:4px 0 6px;padding-left:22px}
+.rule code,.note code{font-family:var(--mono);font-size:11px}
+.dl{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:9px 12px;margin:14px 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.dl>b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.dlnote{font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.dl>div.dlnote{flex-basis:100%}
+.dlgrp{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 2px 0 10px}
+.stalenote{color:#7a4f10;font-weight:600}
+.stale{opacity:.55}
+.chk{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--ink);margin-right:10px;cursor:pointer}
+.chk .cnt{color:var(--ink-soft)}
+.tbprob{background:#fbe9e5;border:1px solid #d9a99c;border-left:4px solid #a3341f;border-radius:6px;padding:9px 12px;margin:8px 0;font-size:13px}
+.tbwarn{color:#7a4f10}
+.okline{color:#2f6b52}
+.txt{font-family:var(--mono);font-size:12px;padding:6px 8px;border:1px solid var(--rule);border-radius:5px;background:#fff;color:var(--ink)}
+.txt:focus,.cell:focus{outline:2px solid var(--ui-hi);outline-offset:1px}
+input.txt.wide{width:min(760px,100%)}
+input.txt.num{width:84px}
+input.txt.lim{width:300px}
+input.cell{width:118px;font-family:var(--mono);font-size:11px;padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:#fff}
+input.cell.set{border-color:var(--ui);background:#eef4f7}
+input.cell.dec{width:150px}
+.tallbox{max-height:620px;overflow:auto;border-bottom:1px solid var(--rule2);margin:8px 0 12px}
+.tallbox.short{max-height:460px}
+.tallbox table{margin:0}
+.tallbox th{position:sticky;top:0;z-index:1}
+table.places{font-size:10.5px}
+table.places th,table.places td{padding:4px 6px}
+table.places td.wide{min-width:120px;max-width:190px}
+table.places input.cell.dec{width:128px}
+.prog{height:8px;background:var(--rule2);border-radius:4px;overflow:hidden;max-width:560px;margin:8px 0 2px}
+.prog>i{display:block;height:100%;width:0;background:var(--ui)}
+details{margin:4px 0 12px}
+details>summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--ui)}
+.cols2{display:flex;flex-wrap:wrap;gap:0 28px;align-items:flex-start}
+.authors{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.75}
+.authors a{color:var(--ui)}
+.licence{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6;margin:6px 0 0;max-width:110ch}
+.licence a{color:inherit}
+footer{margin-top:44px;border-top:2px solid var(--ink);padding-top:16px;
+ font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.75}
+[hidden]{display:none!important}
+@media print{
+ @page{size:landscape;margin:11mm}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .startbar,.bar,.warn,#downloads,button,input[type=file],.noprint{display:none!important}
+ .scroll,.tallbox{overflow:visible!important;max-height:none!important}
+ table{font-size:8pt}
+ th,td{padding:3px 5px}
+ h2{break-after:avoid}
+ a{color:inherit;text-decoration:none}
+}
+</style></head>
+<body data-busy="0" data-ops="0"><div class="wrap">
+<header>
+ <p class="eyebrow">Checklist Generator &middot; one GBIF download, many checklists &middot; runs offline</p>
+ <h1 class="statement">Turn a GBIF download into checklists &mdash; one per country, region, elevation band, latitude band, year or month, each ready for the other tools.</h1>
+ <p class="lede">Load an occurrence download from GBIF, choose which records to keep and how to separate them, and the
+  generator writes one checklist per group: one row per taxon, with the number of records behind it. Records whose place
+  is doubtful &mdash; coordinates outside the country, near the edge of an area, or at odds with the region named
+  &mdash; are listed for you to decide. Every choice is written into a README that goes with the lists.</p>
+</header>
+<div class="startbar">
+ <b>Start here:</b> 1. On GBIF, download the occurrences as &ldquo;Simple&rdquo; or &ldquo;Darwin Core Archive&rdquo;
+ and unzip the file (for a Darwin Core Archive, use the <i>occurrence.txt</i> inside it). 2. Load it here and paste the
+ citation GBIF gives you. 3. Choose the records and how to separate them. 4. Check the doubtful places. 5. Make the
+ checklists and download them. Nothing is uploaded; the file runs entirely in your browser.
+ <button class="btn ghost" id="exBtn">Try the example</button>
+</div>
+<div class="warn" style="margin-bottom:14px">The generator counts what GBIF holds; it does not check identifications or
+ names. Check the names with <a href="https://tnrs.biendata.org/" target="_blank" rel="noopener">TNRS</a> or
+ <a href="https://www.checklistbank.org/" target="_blank" rel="noopener">ChecklistBank</a> (the file
+ names_for_ChecklistBank.csv is made for that) and correct them with the Checklist Cleaner.</div>
+
+<h2><span class="step">1</span> &middot; Load a GBIF download</h2>
+<p class="sect">GBIF&rsquo;s Darwin Core Archive <i>occurrence.txt</i> and GBIF&rsquo;s &ldquo;Simple&rdquo; download are both
+ read: tab-separated, the column names in the first row. The file is read as a stream, a piece at a time, so a
+ download of a million records can be read; it is read again whenever a later step needs it.</p>
+<div class="bar"><button class="btn" id="srcBtn">Load a GBIF download&hellip;</button><input type="file" id="srcFile" accept=".txt,.csv,.tsv" hidden>
+ <span class="note" id="srcName"></span></div>
+<div id="srcProg"></div>
+<div id="srcMsg"></div>
+<div id="summary"></div>
+<div class="bar"><span class="lbl">GBIF citation</span>
+ <input class="txt wide" id="citation" spellcheck="false" placeholder="GBIF.org (29 November 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.x8d9mv"></div>
+<div class="note" style="margin-top:-8px">Paste the citation GBIF shows on the download page. It goes into every README; if it is empty, the README says &ldquo;citation not given&rdquo;.</div>
+
+<h2><span class="step">2</span> &middot; Choose the records</h2>
+<div id="step2">
+ <div id="kindsBox"><div class="note">Load a download first.</div></div>
+ <div id="countriesBox"></div>
+ <div class="bar"><span class="lbl">Keep records named only to</span>
+  <label class="chk"><input type="radio" name="keepTo" value="family" checked> family</label>
+  <label class="chk"><input type="radio" name="keepTo" value="order"> order</label>
+  <label class="chk"><input type="radio" name="keepTo" value="class"> class</label>
+  <span class="note" style="margin:0">Plants: family. Animals: often class.</span></div>
+ <div class="bar"><span class="lbl">Columns above family</span>
+  <label class="chk"><input type="radio" name="higher" value="none" checked> none</label>
+  <label class="chk"><input type="radio" name="higher" value="co"> class and order</label></div>
+ <div id="step2warn"></div>
+</div>
+
+<h2><span class="step">3</span> &middot; Choose how to separate the records</h2>
+<div id="step3">
+ <div class="bar"><span class="lbl">Separate by</span>
+  <label class="chk"><input type="radio" name="sep1" value="country" checked> a) Country</label>
+  <label class="chk"><input type="radio" name="sep1" value="regions"> b) Country, with regions and areas I define</label>
+  <label class="chk"><input type="radio" name="sep1" value="elev"> c) Elevation bands</label>
+  <label class="chk"><input type="radio" name="sep1" value="year"> d) Year</label>
+  <label class="chk"><input type="radio" name="sep1" value="month"> e) Month</label>
+  <label class="chk"><input type="radio" name="sep1" value="lat"> f) Latitude bands</label></div>
+ <div class="bar"><span class="lbl">and within each, by</span><select class="txt" id="sep2"></select></div>
+ <div class="note" id="groupNote"></div>
+
+ <div class="panel" id="regPanel" hidden>
+  <h3 class="sub">Region groups</h3>
+  <div class="note">One row for every region name (GBIF&rsquo;s stateProvince) as it is written in the download, with its
+   number of records, so you decide each spelling. Type a group name, such as SMD, in the group cell. An empty cell
+   means the country&rsquo;s own group (its three-letter code). A country has region groups as soon as one of its rows
+   has a group; a country with none stays one group. A loaded table is matched to these rows exactly, after
+   trimming spaces, case ignored.</div>
+  <div class="bar"><button class="btn ghost" id="regDl">Download this table (CSV)</button>
+   <button class="btn ghost" id="regLoadBtn">Load a region table (CSV)&hellip;</button><input type="file" id="regFile" accept=".csv,.tsv,.txt" hidden>
+   <span class="lbl">Show</span><select class="txt" id="regFilter"></select></div>
+  <div id="regMsg"></div>
+  <div id="regTable" class="scroll"></div>
+  <h3 class="sub" style="margin-top:14px">Areas by coordinates</h3>
+  <div class="note">A GeoJSON file of polygons. Each feature is one group, named from the property you choose. A feature
+   with a property &ldquo;country&rdquo; is used only for records of that country; records of that country outside all
+   its polygons go to the country&rsquo;s own group. A feature without one is used for every country.</div>
+  <div class="bar"><button class="btn ghost" id="areaLoadBtn">Load areas (GeoJSON)&hellip;</button><input type="file" id="areaFile" accept=".geojson,.json" hidden>
+   <span class="lbl">Group name from property</span><select class="txt" id="areaProp" disabled></select>
+   <button class="btn ghost" id="areaRemove" hidden>Remove areas</button></div>
+  <div id="areaInfo"></div>
+  <div class="bar"><span class="lbl">N, the distance from an area&rsquo;s edge</span><input class="txt num" id="nearKm" type="number" min="0" step="any" value="11"><span class="note" style="margin:0">km</span></div>
+  <div class="rule" id="ruleText"><b>Rule for a record of a country that has region groups or areas:</b>
+   <ol>
+    <li>Coordinates are usable when both are present and the record&rsquo;s issue field contains none of
+     <code>COUNTRY_COORDINATE_MISMATCH</code>, <code>ZERO_COORDINATE</code>, <code>COORDINATE_INVALID</code>, <code>COORDINATE_OUT_OF_RANGE</code>.</li>
+    <li>With usable coordinates and areas loaded: the coordinates decide, except within N km of an area&rsquo;s edge
+     (N editable, default 11; now <b id="ruleN">11</b>), where a region group named on the record decides, if there is one.</li>
+    <li>With no usable coordinates (or no areas loaded): the region group decides, if there is one.</li>
+    <li>Otherwise the record cannot be placed. It goes into no list, and it is listed in step 4.</li>
+   </ol>
+   Listed in step 4 (they are placed, except where it says &ldquo;not placed&rdquo;): region and coordinates disagree;
+   coordinates used &middot; near an area&rsquo;s edge; region used &middot; near an area&rsquo;s edge and no region named;
+   coordinates used &middot; coordinates outside the country; region used &middot; coordinates outside the country and no
+   region named: not placed &middot; no region and no coordinates: not placed &middot; no region named and no areas loaded:
+   not placed. A record of a country with neither region groups nor areas goes to its country; if its coordinates are not
+   usable it is listed as &ldquo;coordinates outside the country; country used&rdquo;.</div>
+ </div>
+
+ <div class="panel" id="elevPanel" hidden>
+  <div class="bar" style="margin:0"><span class="lbl">Elevation limits (m)</span><input class="txt lim" id="elevLimits" value="0, 500, 1000, 1500, 2000" spellcheck="false">
+   <span class="note" id="elevShow" style="margin:0"></span></div>
+  <div class="bar" style="margin:8px 0 0"><span class="lbl">Highest believable elevation (m)</span><input class="txt num" id="elevMax" type="number" min="0" step="any" value="8849">
+   <span class="note" style="margin:0">Records above it count as having no elevation (often feet written as metres). 8,849 m is Everest; for one country, use its highest point.</span></div>
+ </div>
+ <div class="panel" id="latPanel" hidden>
+  <div class="bar" style="margin:0"><span class="lbl">Latitude limits (degrees; south is minus)</span><input class="txt lim" id="latLimits" value="25, 30, 35" spellcheck="false">
+   <span class="note" id="latShow" style="margin:0"></span></div>
+  <div class="note" style="margin:4px 0 0">A record goes into a band by its decimalLatitude. Coordinates GBIF flags (the four issues listed under b) count as no latitude.</div>
+ </div>
+ <div class="panel" id="yearPanel" hidden>
+  <div class="bar" style="margin:0"><span class="lbl">Year</span>
+   <label class="chk"><input type="radio" name="yearMode" value="single"> single years</label>
+   <label class="chk"><input type="radio" name="yearMode" value="ranges" checked> ranges from these limits</label>
+   <input class="txt lim" id="yearLimits" value="1950, 2000" spellcheck="false"> <span class="note" id="yearShow" style="margin:0"></span></div>
+ </div>
+ <div class="panel" id="missPanel" hidden>
+  <label class="chk"><input type="checkbox" id="missingOwn" checked> Records without the value go to a group of their own
+   (&ldquo;no elevation&rdquo;, &ldquo;no latitude&rdquo;, &ldquo;no year&rdquo;, &ldquo;no month&rdquo;). Untick to leave them out.</label>
+ </div>
+ <div id="step3err"></div>
+</div>
+
+<h2><span class="step">4</span> &middot; Check the doubtful places</h2>
+<p class="sect">Records separated by country are placed by the rule of step 3. Those whose place is doubtful are listed
+ here, one row per place: the same country, latitude, longitude and region as written (and, for records without coordinates, the same locality). Write a group name, or
+ &ldquo;leave out&rdquo;, in the decision column &mdash; here, or in the downloaded CSV and load it back. The CSV also gives the gbifID of every record at each place. A decision
+ applies to every record with the same country, latitude, longitude and region, and it is reported in the README and
+ in notes/CHANGES.csv. Undecided rows keep the tool&rsquo;s placement.</p>
+<div class="bar"><button class="btn" id="placesBtn" disabled>Find the doubtful places</button>
+ <button class="btn ghost" id="placesDl" disabled>Download places to check (CSV)</button>
+ <button class="btn ghost" id="decBtn" disabled>Load my decisions (CSV)&hellip;</button><input type="file" id="decFile" accept=".csv,.tsv,.txt" hidden>
+ <button class="btn ghost" id="decClear" disabled>Clear decisions</button></div>
+<div id="prog4"></div>
+<div id="decMsg"></div>
+<div id="placesBox"></div>
+
+<h2><span class="step">5</span> &middot; Make the checklists</h2>
+<p class="sect">One checklist per group, one row per taxon, in the format the Checklist Comparison, the Phylogenetic
+ Checklist Viewer and the Checklist Cleaner read.</p>
+<div class="bar"><button class="btn" id="makeBtn" disabled>Make the checklists</button><span class="note" id="makeWhy" style="margin:0">Load a download first.</span></div>
+<div id="prog5"></div>
+<div id="downloads"></div>
+<div id="results"></div>
+
+<footer>
+ The generator reads GBIF&rsquo;s Darwin Core Archive occurrence.txt and GBIF&rsquo;s Simple download, both tab-separated,
+ as a stream, and writes UTF-8, comma-separated checklists: one row per taxon, named from GBIF&rsquo;s species column
+ (or genus, family, order, class), with the numbers of records behind it. The names as submitted to GBIF are kept in
+ each row, so the lists can be checked and corrected. Nothing leaves your computer. <span id="ver"></span>
+<div class="authors" id="authorline"></div>
+ <div class="licence" id="licence">© 2026 Somaliland Biodiversity Foundation. Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later): you may use, copy, change and share it; shared copies and changed versions must stay under the same licence. It comes with no warranty. Newest version, source and licence text: <a href="https://ali-rezaye.github.io/biodiversity-toolkit/" target="_blank" rel="noopener">https://ali-rezaye.github.io/biodiversity-toolkit/</a> · Problems, suggestions and questions: <a href="mailto:mary.barkworth@usu.edu">mary.barkworth@usu.edu</a></div>
+</footer>
+</div>
+<script>
+const VERSION='v1.0';
+const AUTHORS=[{name:'Mary E. Barkworth',aff:'Somaliland Biodiversity Foundation; Utah State University',orcid:'0000-0001-9785-1538'},
+ {name:'Ali Rezaye',aff:'Somaliland Biodiversity Foundation',orcid:'0009-0003-3560-4672'}];
+const TOOL_NAME='Checklist Generator';
+const AI_LINE='Developed with assistance from Claude (Anthropic).';
+function authorLineHTML(){ return 'Software: '+AUTHORS.map(a=>`${esc(a.name)} (${esc(a.aff)}, ORCID <a href="https://orcid.org/${a.orcid}" target="_blank" rel="noopener">${a.orcid}</a>)`).join(' &middot; ')+
+  ` &middot; ${TOOL_NAME} ${VERSION}<br>${AI_LINE}`; }
+function authorLineText(){ return 'Software: '+AUTHORS.map(a=>`${a.name} (${a.aff}, ORCID ${a.orcid})`).join(' · ')+` · ${TOOL_NAME} ${VERSION}`; }
+const LICENCE_TEXT='© 2026 Somaliland Biodiversity Foundation. Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later). Newest version, source and licence text: https://ali-rezaye.github.io/biodiversity-toolkit/';
+
+/* ---------------- small helpers ---------------- */
+const el=s=>document.querySelector(s);
+const els=s=>[...document.querySelectorAll(s)];
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const fmt=n=>Number(n).toLocaleString('en-US');
+const pct=(a,b)=>b?(100*a/b).toFixed(a===b?0:1)+'%':'0%';
+const mb=b=>(b/1048576).toFixed(b<10485760?1:0)+' MB';
+const radio=name=>{ const r=document.querySelector(`input[name=${name}]:checked`); return r?r.value:''; };
+const plural=(n,one,many)=>`${fmt(n)} ${n===1?one:(many||one+'s')}`;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const longDate=d=>`${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+
+/* Python's str.strip() and str.split() whitespace, so names come out exactly as the reference script writes them. */
+const PYWS='\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
+const RE_STRIP=new RegExp('^['+PYWS+']+|['+PYWS+']+$','g'), RE_WS=new RegExp('['+PYWS+']+');
+const pyStrip=s=>s===''?s:s.replace(RE_STRIP,'');
+const pyCollapse=s=>s.split(RE_WS).filter(Boolean).join(' ');
+/* Strings compared by code point, as Python compares them (JavaScript's < compares UTF-16 units). */
+function cpCmp(a,b){
+ if(a===b) return 0;
+ const n=Math.min(a.length,b.length);
+ for(let i=0;i<n;i++){ const x=a.charCodeAt(i), y=b.charCodeAt(i);
+  if(x!==y){ const xs=x>=0xD800&&x<=0xDFFF, ys=y>=0xD800&&y<=0xDFFF;
+   if(xs!==ys&&(xs?y:x)>=0xE000) return xs?1:-1;
+   return x<y?-1:1; } }
+ return a.length<b.length?-1:a.length>b.length?1:0;
+}
+
+/* ISO 3166-1: every alpha-2 code with its alpha-3 code (249), and XK, which GBIF uses for Kosovo. */
+const ISO3=(()=>{ const m=new Map(), t=('AD AND AE ARE AF AFG AG ATG AI AIA AL ALB AM ARM AO AGO AQ ATA AR ARG AS ASM AT AUT AU AUS AW ABW AX ALA AZ AZE '+
+ 'BA BIH BB BRB BD BGD BE BEL BF BFA BG BGR BH BHR BI BDI BJ BEN BL BLM BM BMU BN BRN BO BOL BQ BES BR BRA BS BHS BT BTN BV BVT BW BWA BY BLR BZ BLZ '+
+ 'CA CAN CC CCK CD COD CF CAF CG COG CH CHE CI CIV CK COK CL CHL CM CMR CN CHN CO COL CR CRI CU CUB CV CPV CW CUW CX CXR CY CYP CZ CZE '+
+ 'DE DEU DJ DJI DK DNK DM DMA DO DOM DZ DZA EC ECU EE EST EG EGY EH ESH ER ERI ES ESP ET ETH FI FIN FJ FJI FK FLK FM FSM FO FRO FR FRA '+
+ 'GA GAB GB GBR GD GRD GE GEO GF GUF GG GGY GH GHA GI GIB GL GRL GM GMB GN GIN GP GLP GQ GNQ GR GRC GS SGS GT GTM GU GUM GW GNB GY GUY '+
+ 'HK HKG HM HMD HN HND HR HRV HT HTI HU HUN ID IDN IE IRL IL ISR IM IMN IN IND IO IOT IQ IRQ IR IRN IS ISL IT ITA JE JEY JM JAM JO JOR JP JPN '+
+ 'KE KEN KG KGZ KH KHM KI KIR KM COM KN KNA KP PRK KR KOR KW KWT KY CYM KZ KAZ LA LAO LB LBN LC LCA LI LIE LK LKA LR LBR LS LSO LT LTU LU LUX LV LVA LY LBY '+
+ 'MA MAR MC MCO MD MDA ME MNE MF MAF MG MDG MH MHL MK MKD ML MLI MM MMR MN MNG MO MAC MP MNP MQ MTQ MR MRT MS MSR MT MLT MU MUS MV MDV MW MWI MX MEX MY MYS MZ MOZ '+
+ 'NA NAM NC NCL NE NER NF NFK NG NGA NI NIC NL NLD NO NOR NP NPL NR NRU NU NIU NZ NZL OM OMN '+
+ 'PA PAN PE PER PF PYF PG PNG PH PHL PK PAK PL POL PM SPM PN PCN PR PRI PS PSE PT PRT PW PLW PY PRY QA QAT RE REU RO ROU RS SRB RU RUS RW RWA '+
+ 'SA SAU SB SLB SC SYC SD SDN SE SWE SG SGP SH SHN SI SVN SJ SJM SK SVK SL SLE SM SMR SN SEN SO SOM SR SUR SS SSD ST STP SV SLV SX SXM SY SYR SZ SWZ '+
+ 'TC TCA TD TCD TF ATF TG TGO TH THA TJ TJK TK TKL TL TLS TM TKM TN TUN TO TON TR TUR TT TTO TV TUV TW TWN TZ TZA '+
+ 'UA UKR UG UGA UM UMI US USA UY URY UZ UZB VA VAT VC VCT VE VEN VG VGB VI VIR VN VNM VU VUT WF WLF WS WSM YE YEM YT MYT ZA ZAF ZM ZMB ZW ZWE XK XKX').split(' ');
+ for(let i=0;i<t.length;i+=2) m.set(t[i],t[i+1]); return m; })();
+const iso3=cc=>ISO3.get(String(cc).toUpperCase())||String(cc).toUpperCase();
+
+/* ---------------- CSV, written as the reference script writes it ---------------- */
+const q=v=>{ const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+const toCSV=(header,rows)=>[header,...rows].map(r=>r.map(q).join(',')).join('\n')+'\n';
+/* CSV read (region tables, decisions): one delimiter per file, quoted cells may hold the delimiter or a line break. */
+function sniffDelim(line){ return line.includes('\t')?'\t':line.includes(',')?',':line.includes(';')?';':','; }
+function parseCSV(text,d){
+ const rows=[]; let row=[],cur='',qq=false,i=0; const n=text.length;
+ while(i<n){ const ch=text[i];
+  if(qq){ if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i+=2; continue; } qq=false; i++; continue; } cur+=ch; i++; continue; }
+  if(ch==='"'&&cur===''){ qq=true; i++; continue; }
+  if(ch===d){ row.push(cur); cur=''; i++; continue; }
+  if(ch==='\r'||ch==='\n'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; i++; continue; }
+  cur+=ch; i++;
+ }
+ if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+ return rows.filter(r=>!(r.length===1&&r[0]===''));
+}
+function decodeBuf(buf){ try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); } catch(e){ return new TextDecoder('windows-1252').decode(buf); } }
+function readSmallFile(f){ return new Promise((ok,bad)=>{ const rd=new FileReader(); rd.onload=()=>ok(decodeBuf(rd.result).replace(/^﻿/,'')); rd.onerror=()=>bad(new Error('Could not read '+f.name)); rd.readAsArrayBuffer(f); }); }
+function readCSVTable(text){ const R=parseCSV(text,sniffDelim(text.split(/\r?\n/)[0]||'')); const head=(R[0]||[]).map(h=>pyStrip(h).toLowerCase()); return {head,rows:R.slice(1)}; }
+
+/* ---------------- state ---------------- */
+let SRC=null;              // the download: {file,name,size,idx,plan,format,missing,sum}
+let REGIONS=[];            // the region table: {cc,region,n,group}
+let AREAS=null;            // {name,id,feats:[{props,polys,nv}],keys,skipped}
+const DECISIONS=new Map(); // place key -> {cc,lat,lon,region,decision}
+let RESULT=null;           // the last pass over the file
+let BUSY=false, SHOW5=false, AREA_ID=0;
+const DEFAULT_KINDS=new Set(['PRESERVED_SPECIMEN','HUMAN_OBSERVATION','MATERIAL_CITATION']);
+const KIND_COL={PRESERVED_SPECIMEN:'sp',HUMAN_OBSERVATION:'ob',MATERIAL_CITATION:'ci'};
+
+/* ---------------- reading the download: a stream, line by line ---------------- */
+const COLS=['countryCode','stateProvince','locality','decimalLatitude','decimalLongitude','elevation','year','month','basisOfRecord',
+ 'occurrenceStatus','class','order','family','genus','species','scientificName','verbatimScientificName','acceptedScientificName','issue','gbifID'];
+function blankRec(){ return {countryCode:'',stateProvince:'',locality:'',decimalLatitude:'',decimalLongitude:'',elevation:'',year:'',month:'',
+ basisOfRecord:'',occurrenceStatus:'',class:'',order:'',family:'',genus:'',species:'',scientificName:'',verbatimScientificName:'',acceptedScientificName:'',issue:'',gbifID:''}; }
+/* The bytes are counted before decoding, for the progress bar; the text is never held whole. */
+async function streamLines(file,onLine,onProg){
+ const total=file.size||1; let bytes=0, last=0, rest='', stop=false;
+ const counter=new TransformStream({transform(ch,ctl){ bytes+=ch.byteLength; ctl.enqueue(ch); }});
+ const reader=file.stream().pipeThrough(counter).pipeThrough(new TextDecoderStream('utf-8')).getReader();
+ for(;;){
+  const {value,done}=await reader.read(); if(done) break;
+  const buf=rest?rest+value:value; let start=0, nl;
+  while((nl=buf.indexOf('\n',start))>=0){
+   let end=nl; if(end>start&&buf.charCodeAt(end-1)===13) end--;
+   if(onLine(buf.slice(start,end))===false){ stop=true; break; }
+   start=nl+1;
+  }
+  if(stop){ try{ await reader.cancel(); }catch(e){} return; }
+  rest=buf.slice(start);
+  const now=performance.now();
+  if(onProg&&now-last>120){ last=now; onProg(bytes,total); await new Promise(r=>setTimeout(r,0)); }
+ }
+ if(rest){ const s=rest.charCodeAt(rest.length-1)===13?rest.slice(0,-1):rest; if(s) onLine(s); }
+ if(onProg) onProg(total,total);
+}
+/* Each line is cut only at the tabs of the columns used; a quote is an ordinary character. */
+async function readRecords(onRec,onProg){
+ const plan=SRC.plan, n=plan.length; let first=true;
+ await streamLines(SRC.file,line=>{
+  if(first){ first=false; return; }
+  if(!line) return;
+  const r=blankRec(), L=line.length; let col=0,pos=0,p=0;
+  while(p<n){
+   const t=line.indexOf('\t',pos), end=t<0?L:t;
+   if(plan[p].i===col){ r[plan[p].k]=line.slice(pos,end); p++; }
+   if(t<0) break;
+   pos=t+1; col++;
+  }
+  onRec(r);
+ },onProg);
+}
+function progHTML(label,b,t,n){ const p=t?Math.min(100,100*b/t):0;
+ return `<div class="prog"><i style="width:${p.toFixed(1)}%"></i></div><div class="note" style="margin-top:2px">${esc(label)} ${p.toFixed(0)}% &middot; ${mb(b)} of ${mb(t)} &middot; ${fmt(n)} records</div>`; }
+function setBusy(on){ BUSY=on; document.body.dataset.busy=on?'1':'0'; refreshButtons(); }
+function opDone(){ document.body.dataset.ops=String((+document.body.dataset.ops||0)+1); }
+
+/* ---------------- step 1: load ---------------- */
+async function loadFile(file){
+ if(BUSY) return;
+ setBusy(true);
+ try{ await loadFileInner(file); }
+ catch(e){ el('#srcMsg').innerHTML=`<div class="tbprob"><b>The file could not be read:</b> ${esc(e.message||e)}</div>`; }
+ finally{ el('#srcProg').innerHTML=''; setBusy(false); opDone(); }
+}
+async function loadFileInner(file){
+ SRC=null; RESULT=null; SHOW5=false; REGIONS=[]; DECISIONS.clear();
+ ['#summary','#srcMsg','#placesBox','#results','#downloads','#decMsg','#regMsg','#regTable'].forEach(s=>el(s).innerHTML='');
+ el('#srcName').textContent=file.name+' · '+mb(file.size);
+ renderStep2(); renderRegionTable();
+ const magic=new Uint8Array(await file.slice(0,4).arrayBuffer());
+ if(magic[0]===0x50&&magic[1]===0x4B){ el('#srcMsg').innerHTML='<div class="tbprob"><b>This is a ZIP file.</b> Unzip the GBIF download first. For a Darwin Core Archive, load the file <i>occurrence.txt</i> from inside it; for a Simple download, load the .csv inside it.</div>'; return; }
+ let header=null;
+ await streamLines(file,line=>{ header=line; return false; });
+ if(header==null){ el('#srcMsg').innerHTML='<div class="tbprob"><b>The file is empty.</b></div>'; return; }
+ const H=header.replace(/^﻿/,'').split('\t').map(h=>pyStrip(h));
+ const idx={}; COLS.forEach(c=>{ let i=H.indexOf(c); if(i<0){ const lc=c.toLowerCase(); i=H.findIndex(h=>h.toLowerCase()===lc); } idx[c]=i; });
+ if(idx.decimalLatitude<0&&idx.countryCode<0){
+  const sl=H.some(h=>/^(numberOfOccurrences|taxonKey|acceptedTaxonKey)$/i.test(h));
+  el('#srcMsg').innerHTML=`<div class="tbprob"><b>${sl?'This is a GBIF “Species list” download.':'This file has no countryCode and no decimalLatitude column.'}</b> `+
+   'That kind of download has no places &mdash; no country and no coordinates for any record &mdash; so no checklist by place can be made from it. '+
+   'On GBIF, download the same search again as <b>“Simple”</b> or <b>“Darwin Core Archive”</b>, unzip it, and load the .csv (Simple) or the occurrence.txt (Darwin Core Archive).</div>';
+  return; }
+ if(H.length<3||(idx.species<0&&idx.scientificName<0&&idx.family<0)){
+  el('#srcMsg').innerHTML='<div class="tbprob"><b>This does not look like a GBIF occurrence download.</b> The first row should hold GBIF&rsquo;s column names, separated by tabs (countryCode, decimalLatitude, basisOfRecord, family, genus, species …). Load the occurrence.txt of a Darwin Core Archive or the .csv of a Simple download.</div>';
+  return; }
+ const plan=COLS.map(k=>({k,i:idx[k]})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i);
+ SRC={file,name:file.name,size:file.size,idx,plan,format:idx.acceptedScientificName>=0?'Darwin Core Archive occurrence.txt':'GBIF Simple',
+  missing:COLS.filter(c=>idx[c]<0)};
+ const s={n:0,countries:new Map(),kinds:new Map(),regions:new Map(),coords:0,elev:0,year:0,absent:0,noCountry:0,yMin:Infinity,yMax:-Infinity,eMin:Infinity,eMax:-Infinity};
+ const inc=(m,k)=>m.set(k,(m.get(k)||0)+1);
+ await readRecords(r=>{
+  s.n++;
+  const cc=pyStrip(r.countryCode); if(cc) inc(s.countries,cc); else s.noCountry++;
+  inc(s.kinds,pyStrip(r.basisOfRecord));
+  if(cc){ let m=s.regions.get(cc); if(!m) s.regions.set(cc,m=new Map()); inc(m,pyStrip(r.stateProvince)); }
+  if(pyStrip(r.decimalLatitude)&&pyStrip(r.decimalLongitude)) s.coords++;
+  const e=pyStrip(r.elevation); if(e){ s.elev++; const v=Number(e); if(isFinite(v)){ if(v<s.eMin) s.eMin=v; if(v>s.eMax) s.eMax=v; } }
+  const y=pyStrip(r.year); if(y){ s.year++; const v=Number(y); if(isFinite(v)){ if(v<s.yMin) s.yMin=v; if(v>s.yMax) s.yMax=v; } }
+  if(pyStrip(r.occurrenceStatus).toUpperCase()==='ABSENT') s.absent++;
+ },(b,t)=>{ el('#srcProg').innerHTML=progHTML('Reading',b,t,s.n); });
+ SRC.sum=s;
+ REGIONS=[];
+ [...s.regions.keys()].sort(cpCmp).forEach(cc=>{ [...s.regions.get(cc).entries()].filter(([r])=>r!=='').sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]))
+  .forEach(([region,n])=>REGIONS.push({cc,region,n,group:''})); });
+ renderSummary(); renderStep2(); renderRegionTable(); renderAreas(); syncPanels(); settingsChanged();
+}
+function renderSummary(){
+ const s=SRC.sum;
+ let h=`<div class="hl"><b>${esc(SRC.name)}</b> &middot; ${esc(SRC.format)} &middot; <b>${fmt(s.n)}</b> records<br>`+
+  `With coordinates: <b>${fmt(s.coords)}</b> (${pct(s.coords,s.n)}) &middot; with elevation: <b>${fmt(s.elev)}</b> (${pct(s.elev,s.n)})`+
+  (s.elev&&isFinite(s.eMin)?`, ${fmt(s.eMin)} to ${fmt(s.eMax)} m`:'')+` &middot; with year: <b>${fmt(s.year)}</b> (${pct(s.year,s.n)})`+
+  (s.year&&isFinite(s.yMin)?`, ${s.yMin} to ${s.yMax}`:'');
+ if(SRC.missing.length) h+=`<br><span class="warnline">Columns not in this file, read as empty: ${esc(SRC.missing.join(', '))}.</span>`;
+ if(SRC.format==='GBIF Simple') h+='<br>A Simple download has no acceptedScientificName column; name_fields_disagree compares the species with scientificName instead.';
+ if(s.absent) h+=`<br><span class="warnline">${plural(s.absent,'record')} with occurrence status ABSENT; these are always left out.</span>`;
+ if(s.noCountry) h+=`<br><span class="warnline">${plural(s.noCountry,'record')} with no country code; these are left out.</span>`;
+ h+='</div><div class="cols2">';
+ const C=[...s.countries.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]));
+ h+='<table class="mini"><caption>Countries</caption><tr><th>countryCode</th><th>ISO 3</th><th>records</th></tr>'+
+  C.map(([c,n])=>`<tr><td>${esc(c)}</td><td>${esc(iso3(c))}${ISO3.has(c.toUpperCase())?'':' <span class="tbwarn">(not an ISO code)</span>'}</td><td class="n">${fmt(n)}</td></tr>`).join('')+'</table>';
+ const K=[...s.kinds.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]));
+ h+='<table class="mini"><caption>Kinds of record (basisOfRecord)</caption><tr><th>kind</th><th>records</th></tr>'+
+  K.map(([k,n])=>`<tr><td>${esc(k||'(none)')}</td><td class="n">${fmt(n)}</td></tr>`).join('')+'</table></div>';
+ h+='<details><summary>Region names (stateProvince) per country, with numbers of records</summary>';
+ [...s.regions.keys()].sort(cpCmp).forEach(cc=>{ const R=[...s.regions.get(cc).entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]));
+  h+=`<div class="note"><b>${esc(cc)}</b> (${plural(R.filter(x=>x[0]).length,'region name')}): `+R.slice(0,400).map(([r,n])=>`${esc(r||'(no region)')} ${fmt(n)}`).join(' &middot; ')+(R.length>400?' &middot; …':'')+'</div>'; });
+ h+='</details>';
+ el('#summary').innerHTML=h;
+}
+
+/* ---------------- step 2: the records ---------------- */
+function renderStep2(){
+ if(!SRC||!SRC.sum){ el('#kindsBox').innerHTML='<div class="note">Load a download first.</div>'; el('#countriesBox').innerHTML=''; return; }
+ const s=SRC.sum;
+ const K=[...s.kinds.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]));
+ el('#kindsBox').innerHTML='<div class="bar"><span class="lbl">Kinds of record in the checklists</span>'+K.map(([k,n])=>
+  `<label class="chk"><input type="checkbox" class="kind" value="${esc(k)}"${DEFAULT_KINDS.has(k)?' checked':''}> ${esc(k||'(none)')} <span class="cnt">${fmt(n)}</span></label>`).join('')+
+  '</div><div class="note" style="margin-top:-8px">Records whose occurrenceStatus is ABSENT are always left out; any other value, or none, is kept.</div>'+
+  '<div class="bar"><span class="lbl">Kinds used for names only</span>'+K.map(([k,n])=>
+  `<label class="chk"><input type="checkbox" class="kindN" value="${esc(k)}"${DEFAULT_KINDS.has(k)?' disabled':''}> ${esc(k||'(none)')} <span class="cnt">${fmt(n)}</span></label>`).join('')+
+  '</div><div class="note" style="margin-top:-8px">The records of these kinds go into no checklist, but their names go into names_for_ChecklistBank.csv. Use it for records that name a taxon without a usable place, such as material samples taken from GenBank.</div>';
+ const C=[...s.countries.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]));
+ el('#countriesBox').innerHTML='<div class="bar"><span class="lbl">Countries</span>'+C.map(([c,n])=>
+  `<label class="chk"><input type="checkbox" class="ctry" value="${esc(c)}" checked> ${esc(c)} <span class="cnt">${fmt(n)}</span></label>`).join('')+
+  (C.length>3?'<button class="btn ghost" id="ctryAll">Tick all</button><button class="btn ghost" id="ctryNone">Untick all</button>':'')+
+  '</div><div class="note" style="margin-top:-8px">Records with no countryCode are left out.</div>';
+ if(C.length>3){ el('#ctryAll').onclick=()=>{ els('input.ctry').forEach(x=>x.checked=true); settingsChanged(); };
+  el('#ctryNone').onclick=()=>{ els('input.ctry').forEach(x=>x.checked=false); settingsChanged(); }; }
+}
+
+/* ---------------- step 3: how to separate ---------------- */
+const DIM_WORDS={country:'country',regions:'country, with regions and areas I define',elev:'elevation bands',year:'year',month:'month',lat:'latitude bands'};
+const DIM_LABEL={country:'a) Country',regions:'b) Country, with regions and areas I define',elev:'c) Elevation bands',year:'d) Year',month:'e) Month',lat:'f) Latitude bands'};
+function syncSep2(){
+ const s1=radio('sep1'), sel=el('#sep2'), cur=sel.value;
+ const ok=['country','regions','elev','year','month','lat'].filter(t=>t!==s1&&!((s1==='country'&&t==='regions')||(s1==='regions'&&t==='country')));
+ sel.innerHTML='<option value="">nothing more</option>'+ok.map(t=>`<option value="${t}">${DIM_LABEL[t]}</option>`).join('');
+ sel.value=ok.includes(cur)?cur:'';
+}
+function dimsNow(){ return [radio('sep1'),el('#sep2').value].filter(Boolean); }
+function syncPanels(){
+ syncSep2();
+ const d=dimsNow();
+ el('#regPanel').hidden=!d.includes('regions');
+ el('#elevPanel').hidden=!d.includes('elev');
+ el('#yearPanel').hidden=!d.includes('year');
+ el('#latPanel').hidden=!d.includes('lat');
+ el('#missPanel').hidden=!d.some(t=>['elev','year','month','lat'].includes(t));
+ el('#yearLimits').disabled=radio('yearMode')!=='ranges';
+ el('#ruleN').textContent=el('#nearKm').value||'11';
+ const ex={country:'ETH, SOM …',regions:'ETH, SMD, SOM …',elev:'“0-499 m”, “2000 m and above” …',year:'“before 1950”, “1950-1999” …',month:'Jan … Dec',lat:'“lat 25 to 30”, “lat 35 and above” …'};
+ el('#groupNote').innerHTML='Group names: '+d.map(t=>esc(ex[t])).join(' &times; ')+(d.length>1?' &mdash; joined as FIRST_SECOND, for example '+esc(d.map(t=>({country:'ETH',regions:'SMD',elev:'0-499 m',year:'1950-1999',month:'Jan',lat:'lat 25 to 30'})[t]).join('_'))+'.':'.')+
+  ' Each list is saved as its group name + .csv; characters other than letters, digits, - and _ become _.';
+ const e=parseLimits(el('#elevLimits').value,'Elevation'), y=parseLimits(el('#yearLimits').value,'Year');
+ el('#elevShow').textContent=e.err?e.err:'Bands: '+bandLabels(e.lim,'elev').join(' · ');
+ const la=parseLimits(el('#latLimits').value,'Latitude',true);
+ el('#latShow').textContent=la.err?la.err:'Bands: '+latLabels(la.lim).join(' · ');
+ el('#yearShow').textContent=radio('yearMode')!=='ranges'?'One group per year.':y.err?y.err:'Groups: '+bandLabels(y.lim,'year').join(' · ');
+ const w=radio('keepTo')!=='family'&&radio('higher')==='none';
+ el('#step2warn').innerHTML=w?'<div class="warn">Rows named only to order or class have no column showing which order or class they are unless the columns above family are shown. Choose &ldquo;class and order&rdquo;.</div>':'';
+}
+function parseLimits(txt,what,dec){
+ const parts=String(txt||'').split(/[\s,;]+/).filter(Boolean);
+ if(!parts.length) return {err:`Type at least one ${what.toLowerCase()} limit.`};
+ const nums=parts.map(Number);
+ if(dec){ if(nums.some(n=>!isFinite(n)||n<-90||n>90)) return {err:`${what} limits must be numbers from -90 to 90, separated by commas.`}; }
+ else if(nums.some(n=>!Number.isInteger(n))) return {err:`${what} limits must be whole numbers, separated by commas.`};
+ return {lim:[...new Set(nums)].sort((a,b)=>a-b)};
+}
+/* "0, 500, 2000" -> below 0 m, 0-499 m, 500-1999 m, 2000 m and above (years: before 1950, 1950-1999, 2000 and later). */
+function bandLabels(L,kind){
+ const u=kind==='elev'?' m':'', out=[kind==='elev'?`below ${L[0]} m`:`before ${L[0]}`];
+ for(let i=0;i<L.length-1;i++) out.push((L[i+1]-1===L[i]?`${L[i]}`:`${L[i]}-${L[i+1]-1}`)+u);
+ out.push(kind==='elev'?`${L[L.length-1]} m and above`:`${L[L.length-1]} and later`);
+ return out;
+}
+/* "25, 30, 35" -> lat below 25, lat 25 to 30, lat 30 to 35, lat 35 and above (a band holds its lower limit, not its upper) */
+function latLabels(L){ const out=[`lat below ${L[0]}`]; for(let i=0;i<L.length-1;i++) out.push(`lat ${L[i]} to ${L[i+1]}`); out.push(`lat ${L[L.length-1]} and above`); return out; }
+function bandIndex(L,v){ if(v<L[0]) return 0; for(let i=0;i<L.length-1;i++) if(v<L[i+1]) return i+1; return L.length; }
+
+/* ---------------- the region table ---------------- */
+function renderRegionTable(){
+ const box=el('#regTable'), sel=el('#regFilter');
+ if(!REGIONS.length){ box.innerHTML=SRC&&SRC.sum?'<div class="note">No record in this download names a region.</div>':''; sel.innerHTML=''; return; }
+ const ccs=[...new Set(REGIONS.map(r=>r.cc))], cur=sel.value;
+ sel.innerHTML='<option value="">all countries</option>'+ccs.map(c=>`<option value="${esc(c)}">${esc(c)} (${REGIONS.filter(r=>r.cc===c).length})</option>`).join('');
+ sel.value=ccs.includes(cur)?cur:'';
+ const f=sel.value, rows=REGIONS.map((r,i)=>[r,i]).filter(([r])=>!f||r.cc===f), MAX=1500;
+ const noReg=SRC.sum.regions;
+ box.innerHTML='<div class="tallbox short"><table class="mini"><tr><th>country</th><th>region as written</th><th>records</th><th>group</th></tr>'+
+  rows.slice(0,MAX).map(([r,i])=>`<tr><td>${esc(r.cc)}</td><td>${esc(r.region)}</td><td class="n">${fmt(r.n)}</td><td><input class="cell${r.group?' set':''}" data-i="${i}" value="${esc(r.group)}" placeholder="${esc(iso3(r.cc))}" spellcheck="false" aria-label="group for ${esc(r.cc)} ${esc(r.region)}"></td></tr>`).join('')+'</table></div>'+
+  (rows.length>MAX?`<div class="note">Showing ${fmt(MAX)} of ${fmt(rows.length)} rows: choose a country above, or download the table, fill it in and load it.</div>`:'')+
+  '<div class="note">'+ccs.filter(c=>!f||c===f).map(c=>{ const n=(noReg.get(c)||new Map()).get('')||0; return n?`${esc(c)}: ${plural(n,'record')} name no region`:''; }).filter(Boolean).join(' &middot; ')+'</div>';
+ box.querySelectorAll('input.cell').forEach(inp=>inp.oninput=()=>{ const r=REGIONS[+inp.dataset.i]; r.group=pyStrip(inp.value); inp.classList.toggle('set',!!r.group); settingsChanged(); });
+}
+const regionTableCSV=()=>toCSV(['country','region_as_written','records','group'],REGIONS.map(r=>[r.cc,r.region,r.n,r.group]));
+function loadRegionTable(text,name){
+ const T=readCSVTable(text), ci=T.head.indexOf('country'), ri=T.head.indexOf('region_as_written'), gi=T.head.indexOf('group');
+ if(ci<0||ri<0||gi<0){ el('#regMsg').innerHTML=`<div class="tbprob"><b>${esc(name)}</b> needs the columns country, region_as_written and group. Found: ${esc(T.head.join(', ')||'nothing')}.</div>`; return; }
+ const idx=new Map(); REGIONS.forEach(r=>{ const k=r.cc.toLowerCase()+'\u0001'+r.region.toLowerCase(); (idx.get(k)||idx.set(k,[]).get(k)).push(r); });
+ REGIONS.forEach(r=>r.group='');
+ let matched=0, withGroup=0; const miss=[];
+ T.rows.forEach(row=>{ const cc=pyStrip(row[ci]||''), reg=pyStrip(row[ri]||''), g=pyStrip(row[gi]||''); if(!cc&&!reg) return;
+  const rs=idx.get(cc.toLowerCase()+'\u0001'+reg.toLowerCase()); if(!rs){ miss.push(`${cc} “${reg}”`); return; }
+  rs.forEach(r=>r.group=g); matched++; if(g) withGroup++; });
+ el('#regMsg').innerHTML=`<div class="note okline">Region table <b>${esc(name)}</b>: ${plural(matched,'row')} matched a region in this download, ${fmt(withGroup)} of them with a group. Every other region is empty (its country&rsquo;s own group).`+
+  (miss.length?`<br><span class="tbwarn">${plural(miss.length,'row')} matched no region in this download: ${esc(miss.slice(0,30).join(', '))}${miss.length>30?', …':''}</span>`:'')+'</div>';
+ renderRegionTable(); settingsChanged();
+}
+
+/* ---------------- areas from GeoJSON ---------------- */
+function polysOf(g){
+ if(!g||typeof g!=='object') return [];
+ if(g.type==='Polygon') return [g.coordinates];
+ if(g.type==='MultiPolygon') return g.coordinates||[];
+ if(g.type==='GeometryCollection') return (g.geometries||[]).flatMap(polysOf);
+ return [];
+}
+function cleanPoly(poly){ return (Array.isArray(poly)?poly:[]).map(ring=>(Array.isArray(ring)?ring:[]).filter(p=>Array.isArray(p)&&isFinite(+p[0])&&isFinite(+p[1])).map(p=>[+p[0],+p[1]])).filter(r=>r.length>=3); }
+function loadAreas(text,name){
+ let J; try{ J=JSON.parse(text); }catch(e){ el('#areaInfo').innerHTML=`<div class="tbprob"><b>${esc(name)}</b> is not valid JSON: ${esc(e.message)}</div>`; return; }
+ const list=J&&J.type==='FeatureCollection'&&Array.isArray(J.features)?J.features:J&&J.type==='Feature'?[J]:J&&J.type&&J.coordinates?[{type:'Feature',properties:{},geometry:J}]:null;
+ if(!list){ el('#areaInfo').innerHTML=`<div class="tbprob"><b>${esc(name)}</b> holds no GeoJSON features.</div>`; return; }
+ const feats=[], skipped=[], keys=new Set();
+ list.forEach((f,i)=>{ const props=(f&&f.properties&&typeof f.properties==='object')?f.properties:{}; Object.keys(props).forEach(k=>keys.add(k));
+  const polys=polysOf(f&&f.geometry).map(cleanPoly).filter(p=>p.length);
+  if(!polys.length){ skipped.push(`feature ${i+1} has no polygon`); return; }
+  feats.push({props,polys,nv:polys.reduce((s,p)=>s+p.reduce((t,r)=>t+r.length,0),0)}); });
+ AREAS={name,id:++AREA_ID,feats,keys:[...keys],skipped};
+ const sel=el('#areaProp'); sel.innerHTML=AREAS.keys.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+ sel.value=AREAS.keys.includes('group')?'group':(AREAS.keys[0]||''); sel.disabled=!AREAS.keys.length;
+ el('#areaRemove').hidden=false;
+ renderAreas(); settingsChanged();
+}
+function renderAreas(){
+ const box=el('#areaInfo'); if(!AREAS){ box.innerHTML='<div class="note">No areas loaded.</div>'; return; }
+ const prop=el('#areaProp').value, codes=SRC&&SRC.sum?new Set([...SRC.sum.countries.keys()].map(c=>c.toUpperCase())):new Set();
+ const iso3s=new Set([...codes].map(iso3));
+ let h=`<div class="note"><b>${esc(AREAS.name)}</b>: ${plural(AREAS.feats.length,'feature')} with polygons.</div><table class="mini"><tr><th>feature</th><th>group (from “${esc(prop)}”)</th><th>country</th><th>polygons</th><th>points</th></tr>`;
+ const warn=[];
+ AREAS.feats.forEach((f,i)=>{ const g=f.props[prop]==null?'':pyStrip(String(f.props[prop])), c=f.props.country==null?'':pyStrip(String(f.props.country));
+  if(!g) warn.push(`feature ${i+1} has no “${prop}” value and is not used`);
+  if(c&&codes.size&&!codes.has(c.toUpperCase())&&!iso3s.has(c.toUpperCase())) warn.push(`feature ${i+1}: country “${c}” is not a country of this download`);
+  h+=`<tr><td class="n">${i+1}</td><td>${g?esc(g):'<i>(none)</i>'}</td><td>${c?esc(c):'<i>every country</i>'}</td><td class="n">${f.polys.length}</td><td class="n">${fmt(f.nv)}</td></tr>`; });
+ h+='</table>';
+ const w=AREAS.skipped.concat(warn); if(w.length) h+=`<div class="note tbwarn">${esc(w.join('; '))}.</div>`;
+ box.innerHTML=h;
+}
+/* Geometry. Edges are straight lines in longitude and latitude (as GeoJSON defines them). The distance from a point
+   to an edge is measured in km on a plane centred on the point (x scaled by the cosine of its latitude). Segments
+   are indexed by bands of 0.1 degree of latitude, so a point is tested only against the edges near it. */
+const KM_PER_DEG=6371.0088*Math.PI/180;
+function geoPrepare(feats){
+ const segs=[];
+ feats.forEach((f,fi)=>f.polys.forEach(poly=>poly.forEach(ring=>{
+  const pts=ring.slice(), a0=pts[0], z=pts[pts.length-1]; if(a0[0]!==z[0]||a0[1]!==z[1]) pts.push(a0);
+  for(let i=0;i<pts.length-1;i++){ const a=pts[i], b=pts[i+1]; if(a[0]===b[0]&&a[1]===b[1]) continue; segs.push(a[0],a[1],b[0],b[1],fi); }
+ })));
+ const S=Float64Array.from(segs), n=S.length/5, H=0.1, bands=new Map();
+ for(let s=0;s<n;s++){ const y1=S[s*5+1], y2=S[s*5+3], lo=Math.floor(Math.min(y1,y2)/H), hi=Math.floor(Math.max(y1,y2)/H);
+  for(let b=lo;b<=hi;b++){ let arr=bands.get(b); if(!arr) bands.set(b,arr=[]); arr.push(s); } }
+ return {S,n,H,bands,nf:feats.length,par:new Uint8Array(feats.length),stamp:new Int32Array(n),q:0};
+}
+/* the first feature (in file order) whose polygons hold the point, by ray casting with the even-odd rule */
+function geoInside(G,lon,lat,ok){
+ const arr=G.bands.get(Math.floor(lat/G.H)); if(!arr) return -1;
+ const S=G.S, par=G.par; par.fill(0);
+ for(let j=0;j<arr.length;j++){ const o=arr[j]*5, f=S[o+4]; if(!ok[f]) continue;
+  const x1=S[o],y1=S[o+1],x2=S[o+2],y2=S[o+3];
+  if((y1>lat)!==(y2>lat)&&lon<x1+(lat-y1)*(x2-x1)/(y2-y1)) par[f]^=1; }
+ for(let f=0;f<G.nf;f++) if(ok[f]&&par[f]) return f;
+ return -1;
+}
+/* km to the nearest edge of the features in ok; Infinity when no edge is within km */
+function geoNear(G,lon,lat,km,ok){
+ const ky=KM_PER_DEG, kx=Math.cos(lat*Math.PI/180)*KM_PER_DEG, dLat=km/ky, S=G.S, q=++G.q;
+ const lo=Math.floor((lat-dLat)/G.H), hi=Math.floor((lat+dLat)/G.H); let best=Infinity;
+ for(let b=lo;b<=hi;b++){ const arr=G.bands.get(b); if(!arr) continue;
+  for(let j=0;j<arr.length;j++){ const s=arr[j]; if(G.stamp[s]===q) continue; G.stamp[s]=q; const o=s*5; if(!ok[S[o+4]]) continue;
+   const ax=(S[o]-lon)*kx, ay=(S[o+1]-lat)*ky, dx=(S[o+2]-S[o])*kx, dy=(S[o+3]-S[o+1])*ky, L2=dx*dx+dy*dy;
+   let t=L2>0?-(ax*dx+ay*dy)/L2:0; if(t<0) t=0; else if(t>1) t=1;
+   const px=ax+t*dx, py=ay+t*dy, d=Math.sqrt(px*px+py*py); if(d<best) best=d; } }
+ return best;
+}
+
+/* ---------------- settings ---------------- */
+function readSettings(){
+ const S={kinds:els('input.kind:checked').map(x=>x.value),namesOnly:els('input.kindN:checked').filter(x=>!x.disabled).map(x=>x.value),countries:els('input.ctry:checked').map(x=>x.value),
+  keepTo:radio('keepTo'),higher:radio('higher')==='co',sep1:radio('sep1'),sep2:el('#sep2').value};
+ const d=[S.sep1,S.sep2].filter(Boolean);
+ if(d.includes('regions')){ S.regions=REGIONS.filter(r=>r.group).map(r=>[r.cc,r.region,r.group]);
+  S.areas=AREAS?{name:AREAS.name,id:AREAS.id,prop:el('#areaProp').value}:null; S.nearKm=el('#nearKm').value.trim(); }
+ if(d.includes('elev')){ S.elev=el('#elevLimits').value; S.elevMax=el('#elevMax').value.trim(); }
+ if(d.includes('lat')) S.lat=el('#latLimits').value;
+ if(d.includes('year')){ S.yearMode=radio('yearMode'); if(S.yearMode==='ranges') S.yearLim=el('#yearLimits').value; }
+ if(d.some(t=>['elev','year','month','lat'].includes(t))) S.missingOwn=el('#missingOwn').checked;
+ if(d.includes('country')||d.includes('regions')) S.decisions=[...DECISIONS.entries()].map(([k,v])=>[k,v.decision]);
+ return S;
+}
+const sigOf=S=>JSON.stringify(S);
+function settingsProblems(S){
+ const p=[];
+ if(!S.kinds.length) p.push('Tick at least one kind of record (step 2).');
+ if(!S.countries.length) p.push('Tick at least one country (step 2).');
+ if(S.elev!=null){ const e=parseLimits(S.elev,'Elevation'); if(e.err) p.push(e.err); }
+ if(S.yearLim!=null){ const e=parseLimits(S.yearLim,'Year'); if(e.err) p.push(e.err); }
+ if(S.elevMax!=null&&!(S.elevMax!==''&&isFinite(Number(S.elevMax))&&Number(S.elevMax)>0)) p.push('The highest believable elevation must be a number of metres above 0.');
+ if(S.lat!=null){ const e=parseLimits(S.lat,'Latitude',true); if(e.err) p.push(e.err); }
+ if(S.nearKm!=null&&!(S.nearKm!==''&&isFinite(Number(S.nearKm))&&Number(S.nearKm)>=0)) p.push('N, the distance from an area’s edge, must be a number of km (0 or more).');
+ return p;
+}
+function makeDim(type,S){
+ if(type==='country'||type==='regions') return {type,place:true,ord:p=>[0,p]};
+ if(type==='month') return {type,miss:'no month',
+  value:r=>{ const s=pyStrip(r.month); if(!s) return null; const m=Number(s); return Number.isInteger(m)&&m>=1&&m<=12?MONTHS[m-1]:null; },
+  ord:p=>[p==='no month'?99:MONTHS.indexOf(p),'']};
+ if(type==='lat'){ const L=parseLimits(S.lat,'Latitude',true).lim, labels=latLabels(L);
+  return {type,miss:'no latitude',labels,limits:L,value:r=>{ const a=pyStrip(r.decimalLatitude), b=pyStrip(r.decimalLongitude); if(!a||!b||badCoords(r.issue)) return null; const v=Number(a); return isFinite(v)&&v>=-90&&v<=90?labels[bandIndex(L,v)]:null; },
+   ord:p=>[p==='no latitude'?1e9:labels.indexOf(p),'']}; }
+ if(type==='elev'){ const L=parseLimits(S.elev,'Elevation').lim, labels=bandLabels(L,'elev'), mx=Number(S.elevMax);
+  const D={type,miss:'no elevation',labels,limits:L,max:mx,tooHigh:0,value:r=>{ const s=pyStrip(r.elevation); if(!s) return null; const v=Number(s); if(!isFinite(v)) return null; if(v>mx){ D.tooHigh++; return null; } return labels[bandIndex(L,v)]; },
+   ord:p=>[p==='no elevation'?1e9:labels.indexOf(p),'']}; return D; }
+ if(type==='year'){
+  if(S.yearMode!=='ranges') return {type,miss:'no year',single:true,value:r=>{ const s=pyStrip(r.year); if(!s) return null; const v=Number(s); return isFinite(v)?String(Math.floor(v)):null; },
+   ord:p=>[p==='no year'?1e9:Number(p),'']};
+  const L=parseLimits(S.yearLim,'Year').lim, labels=bandLabels(L,'year');
+  return {type,miss:'no year',labels,limits:L,value:r=>{ const s=pyStrip(r.year); if(!s) return null; const v=Number(s); return isFinite(v)?labels[bandIndex(L,v)]:null; },
+   ord:p=>[p==='no year'?1e9:labels.indexOf(p),'']}; }
+}
+/* Everything a pass needs, worked out once from the settings. */
+function prepare(S){
+ const P={S,kinds:new Set(S.kinds),namesOnly:new Set(S.namesOnly||[]),countries:new Set(S.countries),higher:S.higher,
+  ranks:['species','genus','family'].concat(S.keepTo==='order'?['order']:S.keepTo==='class'?['order','class']:[]),
+  hasAcc:SRC.idx.acceptedScientificName>=0,missingOwn:S.missingOwn!==false};
+ P.dims=[S.sep1,S.sep2].filter(Boolean).map(t=>makeDim(t,S));
+ P.placeDim=P.dims.findIndex(d=>d.place);
+ /* Group names are one group whatever their case (smd = SMD), as file names are on Windows. The spelling kept is
+    the ISO 3166 code of a chosen country, else the first one met in the region table, else in the areas file. */
+ const canon=new Map(); P.caseMerged=new Set();
+ const addG=g=>{ const k=g.toLowerCase(); if(!canon.has(k)) canon.set(k,g); const c=canon.get(k); if(c!==g) P.caseMerged.add(g+' -> '+c); return c; };
+ S.countries.forEach(cc=>addG(iso3(cc)));
+ P.regionMap=new Map();
+ (S.regions||[]).forEach(([cc,reg,g])=>{ let m=P.regionMap.get(cc); if(!m) P.regionMap.set(cc,m=new Map()); m.set(reg,addG(g)); });
+ P.feats=[];
+ if(S.areas&&AREAS) AREAS.feats.forEach(f=>{ const v=f.props[S.areas.prop], g=v==null?'':pyStrip(String(v)); if(!g) return;
+  const c=f.props.country==null?'':pyStrip(String(f.props.country)).toUpperCase(); P.feats.push({group:addG(g),cc:c||null,polys:f.polys}); });
+ P.groupNames=[...canon.values()];
+ P.nearKm=S.nearKm!=null&&S.nearKm!==''?Number(S.nearKm):11;
+ P.G=P.feats.length?geoPrepare(P.feats):null;
+ const okCache=new Map(), gCache=new Map();
+ P.featOk=cc=>{ if(!P.G) return null; if(okCache.has(cc)) return okCache.get(cc);
+  const a=new Uint8Array(P.feats.length), c2=cc.toUpperCase(), c3=iso3(cc); let any=false;
+  P.feats.forEach((f,i)=>{ if(f.cc===null||f.cc===c2||f.cc===c3){ a[i]=1; any=true; } });
+  const v=any?a:null; okCache.set(cc,v); return v; };
+ P.geo=(cc,lat,lon,key)=>{ let v=gCache.get(key); if(v) return v; const ok=P.featOk(cc);
+  v={fi:geoInside(P.G,lon,lat,ok),d:geoNear(P.G,lon,lat,P.nearKm,ok)}; if(gCache.size>400000) gCache.clear(); gCache.set(key,v); return v; };
+ /* A decision must be "leave out" or the name of a group of these lists (case ignored; the group's own spelling is
+    used). Any other name is not used and is reported, so a typo never makes a new list. */
+ P.decisions=new Map(); P.badDec=[];
+ (S.decisions||[]).forEach(([k,d])=>{ if(isLeaveOut(d)) P.decisions.set(k,'leave out');
+  else { const c=canon.get(d.toLowerCase()); if(c) P.decisions.set(k,c); else P.badDec.push([k,d]); } });
+ return P;
+}
+
+/* ---------------- placing a record (step 3 b) ---------------- */
+const BAD_ISSUES=['COUNTRY_COORDINATE_MISMATCH','ZERO_COORDINATE','COORDINATE_INVALID','COORDINATE_OUT_OF_RANGE'], BAD_SET=new Set(BAD_ISSUES);
+function badCoords(issue){
+ if(!issue||!BAD_ISSUES.some(b=>issue.indexOf(b)>=0)) return false;
+ return issue.split(';').some(t=>BAD_SET.has(pyStrip(t)));
+}
+const WHY={
+ disagree:'region and coordinates disagree; coordinates used',
+ nearReg:"near an area's edge; region used",
+ nearNoReg:"near an area's edge and no region named; coordinates used",
+ outReg:'coordinates outside the country; region used',
+ outNone:'coordinates outside the country and no region named: not placed',
+ none:'no region and no coordinates: not placed',
+ noAreas:'no region named and no areas loaded: not placed',
+ outCountry:'coordinates outside the country; country used'
+};
+/* -> {group (null: not placed), why (null: not listed)}. regionsDim false: separate by country only. */
+function judgePlace(r,cc,P,regionsDim){
+ const own=iso3(cc), latS=pyStrip(r.decimalLatitude), lonS=pyStrip(r.decimalLongitude), has=!!(latS&&lonS), bad=has&&badCoords(r.issue);
+ const rmap=regionsDim?P.regionMap.get(cc):null, ok=regionsDim?P.featOk(cc):null;
+ if(!rmap&&!ok) return {group:own,why:bad?WHY.outCountry:null};
+ const sp=pyStrip(r.stateProvince), reg=(rmap&&sp)?(rmap.get(sp)||own):null;
+ if(bad) return reg?{group:reg,why:WHY.outReg}:{group:null,why:WHY.outNone};
+ const lat=has?Number(latS):NaN, lon=has?Number(lonS):NaN, usable=has&&isFinite(lat)&&isFinite(lon);
+ if(usable&&ok){
+  const g=P.geo(cc,lat,lon,cc+'\u0001'+latS+'\u0001'+lonS), cg=g.fi>=0?P.feats[g.fi].group:own;
+  if(g.d<P.nearKm){
+   if(reg) return {group:reg,why:reg!==cg?WHY.nearReg:null,cg,d:g.d};
+   return {group:cg,why:WHY.nearNoReg,cg,d:g.d};
+  }
+  return {group:cg,why:reg&&reg!==cg?WHY.disagree:null,cg,d:g.d};
+ }
+ if(reg) return {group:reg,why:null};
+ return {group:null,why:usable?WHY.noAreas:WHY.none};
+}
+/* A decision belongs to a place: country, latitude, longitude and region. Numbers are compared as numbers
+   (a spreadsheet may save 8.0 as 8), the region with case ignored. */
+const numKey=s=>{ s=pyStrip(String(s==null?'':s)); if(!s) return ''; const v=Number(s); return isFinite(v)?String(v):s; };
+/* Without coordinates the locality as written is part of the place too, so that different localities are decided one by one. */
+const locKey=s=>pyCollapse(String(s==null?'':s)).toLowerCase();
+const decKeyOf=(cc,lat,lon,reg,loc)=>{ const a=numKey(lat), b=numKey(lon); return [pyStrip(String(cc||'')).toUpperCase(),a,b,pyStrip(String(reg||'')).toLowerCase(),(a===''||b==='')?locKey(loc):''].join('\u0001'); };
+const locOf=p=>p.noXY?topOf(p.loc,1).join(''):topOf(p.loc,3).join(' | ');
+
+/* ---------------- one pass over the file: filter, place, count ---------------- */
+/* gbifIDs of the records behind a place or a change, so each can be looked up at gbif.org/occurrence/<gbifID> */
+const MAX_IDS=500;
+function addId(a,r){ const id=pyStrip(r.gbifID); if(id&&a.length<MAX_IDS) a.push(id); }
+const idsCell=(a,n)=>a.join(' | ')+(n>a.length?` | … (${fmt(n-a.length)} more)`:'');
+function leave(R,why){ R.left.set(why,(R.left.get(why)||0)+1); }
+function bump(m,k){ if(m.has(k)) m.set(k,m.get(k)+1); else if(m.size<5000) m.set(k,1); }
+function addPlace(R,r,cc,g,why,name){
+ const lat=pyStrip(r.decimalLatitude), lon=pyStrip(r.decimalLongitude), reg=pyStrip(r.stateProvince), l=pyStrip(r.locality), noXY=!lat||!lon;
+ const k=[cc,lat,lon,reg,noXY?locKey(l):'',g==null?'\u0000':g,why].join('\u0001');
+ let p=R.places.get(k);
+ if(!p){ p={cc,lat,lon,region:reg,noXY,placed:g==null?'not placed':g,why,n:0,loc:new Map(),nm:new Map(),ids:[],dkey:decKeyOf(cc,lat,lon,reg,l)}; R.places.set(k,p); }
+ p.n++; addId(p.ids,r); if(l) bump(p.loc,l); bump(p.nm,name);
+}
+function addChange(R,k,r,cc,g,why,dec){
+ const ck=[k,g==null?'\u0000':g,why||'',dec].join('\u0002');
+ let c=R.changes.get(ck);
+ if(!c){ c={cc,lat:pyStrip(r.decimalLatitude),lon:pyStrip(r.decimalLongitude),region:pyStrip(r.stateProvince),loc:(!pyStrip(r.decimalLatitude)||!pyStrip(r.decimalLongitude))?pyStrip(r.locality):'',why:why||'not listed in step 4',tool:g==null?'not placed':g,decision:dec,n:0,ids:[]}; R.changes.set(ck,c); }
+ c.n++; addId(c.ids,r); R.decHit.add(k);
+}
+const isLeaveOut=d=>d.toLowerCase()==='leave out';
+/* names of records that are in no checklist: kinds used for names only, and records that could not be placed */
+function addNameOnly(R,r,cc,name,rank,why){
+ const k=name+'\u0001'+rank+'\u0001'+why; let e=R.nameOnly.get(k);
+ if(!e){ e={nm:name,rank,cls:pyStrip(r.class),ord:pyStrip(r.order),fam:pyStrip(r.family),why,n:0,cc:new Set(),ids:[]}; R.nameOnly.set(k,e); }
+ e.n++; e.cc.add(cc); addId(e.ids,r);
+}
+function handle(r,P,R){
+ const basis=pyStrip(r.basisOfRecord), nOnly=!P.kinds.has(basis)&&P.namesOnly.has(basis);
+ if(!P.kinds.has(basis)&&!nOnly) return leave(R,'kind of record not kept: '+(basis?basis.toLowerCase().replace(/_/g,' '):'(none)'));
+ if(pyStrip(r.occurrenceStatus).toUpperCase()==='ABSENT') return leave(R,'occurrence status ABSENT');
+ const cc=pyStrip(r.countryCode);
+ if(!cc) return leave(R,'no country code');
+ if(!P.countries.has(cc)) return leave(R,'country not chosen: '+cc);
+ let name='', rank='';
+ for(let i=0;i<P.ranks.length;i++){ const v=pyStrip(r[P.ranks[i]]); if(v){ name=v; rank=P.ranks[i]; break; } }
+ if(!name) return leave(R,'no name at a rank that is kept');
+ if(nOnly){ addNameOnly(R,r,cc,name,rank,'kind used for names only: '+(basis||'(none)')); return leave(R,'used for names only: '+(basis?basis.toLowerCase().replace(/_/g,' '):'(none)')); }
+ const parts=new Array(P.dims.length);
+ for(let i=0;i<P.dims.length;i++){
+  const d=P.dims[i];
+  if(d.place){
+   const j=judgePlace(r,cc,P,d.type==='regions'); let g=j.group;
+   if(j.why) addPlace(R,r,cc,g,j.why,name);
+   if(P.decisions.size){ const k=decKeyOf(cc,r.decimalLatitude,r.decimalLongitude,r.stateProvince,r.locality), dec=P.decisions.get(k);
+    if(dec!==undefined){ addChange(R,k,r,cc,g,j.why,dec); if(isLeaveOut(dec)) return leave(R,'left out by a decision in step 4'); g=dec; } }
+   if(g==null){ addNameOnly(R,r,cc,name,rank,'could not be placed'); return leave(R,'could not be placed (listed in step 4)'); }
+   parts[i]=g;
+  } else {
+   const v=d.value(r);
+   if(v==null){ if(!P.missingOwn) return leave(R,d.miss); parts[i]=d.miss; } else parts[i]=v;
+  }
+ }
+ const gname=parts.join('_');
+ let L=R.lists.get(gname); if(!L){ L={name:gname,parts,rows:new Map(),records:0}; R.lists.set(gname,L); }
+ /* the row: as the reference script keys it. Without the columns above family, class and order are part of the key
+    only for rows named to order or class, so that two orders never share a row. */
+ const show=P.higher||rank==='order'||rank==='class';
+ const cls=show?pyStrip(r.class):'', ord=show?pyStrip(r.order):'', fam=pyStrip(r.family), sci=(rank==='family'||rank==='order'||rank==='class')?'':name;
+ const key=cls+'\u0001'+ord+'\u0001'+fam+'\u0001'+sci+'\u0001'+rank;
+ let e=L.rows.get(key);
+ if(!e){ e={cls,ord,fam,sci,rank,n:0,sp:0,ob:0,ci:0,geo:0,sub:new Set(),dis:false}; L.rows.set(key,e); }
+ e.n++; const kc=KIND_COL[basis]; if(kc) e[kc]++;
+ if(pyStrip(r.decimalLatitude)) e.geo++;
+ e.sub.add(pyStrip(r.verbatimScientificName)||pyStrip(r.scientificName));
+ if(rank==='species'&&!e.dis&&!pyCollapse(P.hasAcc?r.acceptedScientificName:r.scientificName).startsWith(name)) e.dis=true;
+ L.records++; R.kept++;
+}
+const RO={species:0,genus:1,family:2,order:3,class:4};
+/* the reference script's two row orders; ties keep the order in which rows were first met (a stable sort) */
+const cmpPlant=(a,b)=>cpCmp(a.lf,b.lf)||(a.ro-b.ro)||cpCmp(a.ls,b.ls);
+const cmpAnimal=(a,b)=>cpCmp(a.lc,b.lc)||((a.ro>=4)-(b.ro>=4))||cpCmp(a.lo,b.lo)||((a.ro>=3)-(b.ro>=3))||cpCmp(a.lf2,b.lf2)||(a.ro-b.ro)||cpCmp(a.ls,b.ls);
+const fileBase=g=>String(g).replace(/[^\p{L}\p{Nd}_-]/gu,'_');
+function finish(R,P){
+ R.P=P; R.higher=P.higher; R.ranks=P.ranks;
+ R.listArr=[...R.lists.values()].sort((a,b)=>{ for(let i=0;i<P.dims.length;i++){ const x=P.dims[i].ord(a.parts[i]), y=P.dims[i].ord(b.parts[i]);
+  if(x[0]!==y[0]) return x[0]-y[0]; const c=cpCmp(x[1],y[1]); if(c) return c; } return 0; });
+ const used=new Set(['1_areas','names_for_checklistbank']);
+ R.listArr.forEach(L=>{
+  const base=fileBase(L.name); let b=base, n=2; while(used.has(b.toLowerCase())) b=base+'_'+(n++); used.add(b.toLowerCase()); L.base=b; L.file=b+'.csv';
+  const E=[...L.rows.values()];
+  E.forEach(e=>{ e.lf=e.fam.toLowerCase(); e.ls=e.sci.toLowerCase(); e.lc=e.cls.toLowerCase()||'~'; e.lo=e.ord.toLowerCase()||'~'; e.lf2=e.lf||'~'; e.ro=RO[e.rank]; });
+  E.sort(P.higher?cmpAnimal:cmpPlant);
+  L.sorted=E; L.byRank={}; E.forEach(e=>L.byRank[e.rank]=(L.byRank[e.rank]||0)+1);
+  L.rows=null;
+ });
+ R.placeArr=[...R.places.values()].sort((a,b)=>cpCmp(a.why,b.why)||(b.n-a.n));
+ R.changeArr=[...R.changes.values()];
+ R.leftArr=[...R.left.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0]));
+ R.decUnused=P.placeDim>=0?[...P.decisions.keys()].filter(k=>!R.decHit.has(k)):[];
+}
+async function runPass(progBox){
+ const S=readSettings(), prob=settingsProblems(S);
+ if(prob.length){ el('#step3err').innerHTML='<div class="tbprob"><b>Fix these first:</b><br>'+prob.map(esc).join('<br>')+'</div>'; return null; }
+ el('#step3err').innerHTML='';
+ setBusy(true);
+ const R={sig:sigOf(S),S,when:new Date(),read:0,kept:0,lists:new Map(),left:new Map(),places:new Map(),changes:new Map(),decHit:new Set(),nameOnly:new Map()};
+ const t0=performance.now();
+ try{
+  const P=prepare(S);
+  await readRecords(r=>{ R.read++; handle(r,P,R); },(b,t)=>{ progBox.innerHTML=progHTML('Reading the download',b,t,R.read); });
+  finish(R,P); R.ms=performance.now()-t0; RESULT=R;
+ }catch(e){ progBox.innerHTML=`<div class="tbprob"><b>The pass over the file stopped:</b> ${esc(e.message||e)}</div>`; setBusy(false); return null; }
+ progBox.innerHTML=''; setBusy(false);
+ return R;
+}
+const isCurrent=()=>!!(RESULT&&SRC&&RESULT.sig===sigOf(readSettings()));
+
+/* ---------------- step 4: places ---------------- */
+const topOf=(m,k)=>[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0]);
+function renderPlaces(){
+ const box=el('#placesBox'), R=RESULT;
+ if(!R){ box.innerHTML=''; return; }
+ if(R.P.placeDim<0){ box.innerHTML='<div class="note">Places are checked only when the records are separated by country (a or b in step 3).</div>'; return; }
+ const A=R.placeArr, total=A.reduce((s,p)=>s+p.n,0);
+ let h='';
+ if(!A.length) h+='<div class="note okline">No doubtful places: every record kept was placed without doubt.</div>';
+ else {
+  const by=new Map(); A.forEach(p=>{ const e=by.get(p.why)||{places:0,n:0}; e.places++; e.n+=p.n; by.set(p.why,e); });
+  h+=`<div class="hl"><b>${plural(A.length,'place')}</b> listed, holding <b>${plural(total,'record')}</b>:<br>`+[...by.entries()].map(([w,e])=>`${esc(w)}: ${plural(e.places,'place')}, ${plural(e.n,'record')}`).join('<br>')+'</div>';
+  const MAX=300;
+  h+='<div class="tallbox"><table class="places"><tr><th class="l">country</th><th>latitude</th><th>longitude</th><th class="l">region as written</th><th class="l">placed in</th><th class="l">why listed</th><th>records</th><th class="l">localities as written</th><th class="l">names</th><th class="l">decision</th></tr>'+
+   A.slice(0,MAX).map((p,i)=>{ const d=DECISIONS.get(p.dkey);
+    return `<tr><td class="l">${esc(p.cc)}</td><td>${esc(p.lat)}</td><td>${esc(p.lon)}</td><td class="l">${esc(p.region)}</td><td class="l">${esc(p.placed)}</td><td class="wide">${esc(p.why)}</td><td>${fmt(p.n)}</td>`+
+     `<td class="wide">${esc(locOf(p))}</td><td class="wide"><i>${esc(topOf(p.nm,4).join(' | '))}</i></td>`+
+     `<td><input class="cell dec${d?' set':''}" data-i="${i}" value="${esc(d?d.decision:'')}" placeholder="group or leave out" spellcheck="false" aria-label="decision for row ${i+1}"></td></tr>`; }).join('')+'</table></div>'+
+   (A.length>MAX?`<div class="note">Showing ${MAX} of ${fmt(A.length)} places &mdash; all of them are in the CSV.</div>`:'');
+ }
+ if(R.P.decisions.size){ const moved=R.changeArr.filter(c=>c.tool!==c.decision).reduce((s,c)=>s+c.n,0), aff=R.changeArr.reduce((s,c)=>s+c.n,0);
+  h+=`<div class="note okline">${plural(R.P.decisions.size,'decision')} applied to ${plural(aff,'record')} (${fmt(moved)} moved or left out). They are listed in notes/CHANGES.csv and the README.`+
+   (R.decUnused.length?` <span class="tbwarn">${plural(R.decUnused.length,'decision')} matched no record.</span>`:'')+'</div>'; }
+ if(R.P.badDec.length) h+=`<div class="tbprob"><b>${plural(R.P.badDec.length,'decision')} not used</b>, because ${R.P.badDec.length===1?'it names':'they name'} no group of these lists: `+
+  esc(R.P.badDec.map(([k,d])=>{ const p=DECISIONS.get(k)||{}; return `${p.cc||''} ${p.lat||'(no latitude)'}, ${p.lon||'(no longitude)'}${p.region?' “'+p.region+'”':''}${p.loc?' ('+p.loc+')':''}: “${d}”`; }).join('; '))+
+  `. Write one of ${esc(R.P.groupNames.join(', '))}, or “leave out”. Those places keep the tool&rsquo;s placement.</div>`;
+ box.innerHTML=h;
+ box.querySelectorAll('input.dec').forEach(inp=>inp.onchange=()=>{ const p=A[+inp.dataset.i], v=pyStrip(inp.value);
+  if(v&&v.toLowerCase()!=='not placed') DECISIONS.set(p.dkey,{cc:p.cc,lat:p.lat,lon:p.lon,region:p.region,loc:p.noXY?locOf(p):'',decision:v}); else DECISIONS.delete(p.dkey);
+  inp.classList.toggle('set',DECISIONS.has(p.dkey)); settingsChanged(); });
+}
+const placesCSV=()=>toCSV(['country','latitude','longitude','region_as_written','placed_in','why_listed','records','localities_as_written','names','decision','gbifIDs'],
+ RESULT.placeArr.map(p=>[p.cc,p.lat,p.lon,p.region,p.placed,p.why,p.n,locOf(p),topOf(p.nm,4).join(' | '),(DECISIONS.get(p.dkey)||{}).decision||'',idsCell(p.ids,p.n)]));
+function loadDecisions(text,name){
+ const T=readCSVTable(text), ix=c=>T.head.indexOf(c), ci=ix('country'), lai=ix('latitude'), loi=ix('longitude'), ri=ix('region_as_written')>=0?ix('region_as_written'):ix('region'), di=ix('decision'), li=ix('localities_as_written')>=0?ix('localities_as_written'):ix('locality_as_written');
+ if([ci,lai,loi,ri,di].some(i=>i<0)){ el('#decMsg').innerHTML=`<div class="tbprob"><b>${esc(name)}</b> needs the columns country, latitude, longitude, region_as_written and decision (as in the places-to-check CSV). Found: ${esc(T.head.join(', '))}.</div>`; return false; }
+ const next=new Map(), conflict=new Set(), ignored=[];
+ T.rows.forEach((row,i)=>{ const d=pyStrip(row[di]||''); if(!d) return;
+  if(d.toLowerCase()==='not placed'){ ignored.push(i+2); return; }
+  const k=decKeyOf(row[ci],row[lai],row[loi],row[ri],li>=0?row[li]:'');
+  if(next.has(k)&&next.get(k).decision.toLowerCase()!==d.toLowerCase()) conflict.add(k);
+  next.set(k,{cc:pyStrip(row[ci]||''),lat:pyStrip(row[lai]||''),lon:pyStrip(row[loi]||''),region:pyStrip(row[ri]||''),loc:li>=0&&(!pyStrip(row[lai]||'')||!pyStrip(row[loi]||''))?pyStrip(row[li]||''):'',decision:isLeaveOut(d)?'leave out':d}); });
+ conflict.forEach(k=>next.delete(k));
+ DECISIONS.clear(); next.forEach((v,k)=>DECISIONS.set(k,v));
+ const lo=[...DECISIONS.values()].filter(v=>v.decision==='leave out').length;
+ el('#decMsg').innerHTML=`<div class="note okline">Decisions read from <b>${esc(name)}</b>: ${plural(DECISIONS.size,'place')} (${fmt(DECISIONS.size-lo)} to a group, ${fmt(lo)} left out). They replace any earlier decisions.`+
+  (conflict.size?`<br><span class="tbwarn">${plural(conflict.size,'place')} had two different decisions and ${conflict.size===1?'was':'were'} not used.</span>`:'')+
+  (ignored.length?`<br><span class="tbwarn">“not placed” is not a decision; rows ${esc(ignored.join(', '))} ignored.</span>`:'')+'</div>';
+ return true;
+}
+
+/* ---------------- step 5: the checklists ---------------- */
+const NUM=['GBIF_record_count','GBIF_specimen_records','GBIF_observation_records','GBIF_citation_records','GBIF_georeferenced_records'];
+const listHeader=hi=>(hi?['class','order']:[]).concat(['family','scientificName','rank'],NUM,['names_as_submitted','name_fields_disagree']);
+const subsOf=e=>[...e.sub].sort((x,y)=>cpCmp(x.toLowerCase(),y.toLowerCase())||cpCmp(x,y)).join(' | ');
+function listCSV(L){ const hi=RESULT.higher;
+ return toCSV(listHeader(hi),L.sorted.map(e=>(hi?[e.cls,e.ord]:[]).concat([e.fam,e.sci,e.rank,e.n,e.sp,e.ob,e.ci,e.geo,subsOf(e),e.dis?'yes':'']))); }
+const nameOfRow=e=>e.rank==='family'?e.fam:e.rank==='order'?e.ord:e.rank==='class'?e.cls:e.sci;
+function namesCSV(){ const m=new Map();
+ RESULT.listArr.forEach(L=>L.sorted.forEach(e=>{ const nm=nameOfRow(e); if(!nm) return; const k=nm+'\u0001'+e.rank; if(!m.has(k)) m.set(k,[nm,e.rank]); }));
+ RESULT.nameOnly.forEach(e=>{ const k=e.nm+'\u0001'+e.rank; if(!m.has(k)) m.set(k,[e.nm,e.rank]); });
+ return toCSV(['scientificName','rank'],[...m.values()].sort((a,b)=>cpCmp(a[0].toLowerCase(),b[0].toLowerCase())||cpCmp(a[0],b[0])||cpCmp(a[1],b[1]))); }
+const namesInLists=()=>{ const inL=new Set(); RESULT.listArr.forEach(L=>L.sorted.forEach(e=>{ const nm=nameOfRow(e); if(nm) inL.add(nm+'\u0001'+e.rank); })); return inL; };
+const namesOnlyCount=()=>{ const inL=namesInLists(), x=new Set(); RESULT.nameOnly.forEach(e=>{ const k=e.nm+'\u0001'+e.rank; if(!inL.has(k)) x.add(k); }); return x.size; };
+function namesOnlyCSV(){ const inL=namesInLists();
+ return toCSV(['scientificName','rank','class','order','family','countries','records','why_not_in_a_checklist','also_in_a_checklist','gbifIDs'],
+  [...RESULT.nameOnly.values()].sort((a,b)=>cpCmp(a.nm.toLowerCase(),b.nm.toLowerCase())||cpCmp(a.nm,b.nm)||cpCmp(a.rank,b.rank)||cpCmp(a.why,b.why))
+   .map(e=>[e.nm,e.rank,e.cls,e.ord,e.fam,[...e.cc].sort(cpCmp).join(' | '),e.n,e.why,inL.has(e.nm+'\u0001'+e.rank)?'yes':'',idsCell(e.ids,e.n)])); }
+const areasCSV=()=>toCSV(['Region','Area'],RESULT.listArr.map(L=>[L.base,'']));
+function regionNotesCSV(){ const withG=new Set(REGIONS.filter(r=>r.group).map(r=>r.cc));
+ return toCSV(['country','region_as_written','records','group','group_used'],REGIONS.map(r=>[r.cc,r.region,r.n,r.group,withG.has(r.cc)?(r.group||iso3(r.cc)):''])); }
+const changesCSV=()=>toCSV(['country','latitude','longitude','region_as_written','locality_as_written','why_listed','placed_by_tool','decision','records','gbifIDs'],
+ RESULT.changeArr.map(c=>[c.cc,c.lat,c.lon,c.region,c.loc,c.why,c.tool,c.decision,c.n,idsCell(c.ids,c.n)]));
+const usesRegions=()=>RESULT.P.dims.some(d=>d.type==='regions');
+function rankCols(){ return RESULT.ranks; }
+function renderResults(){
+ const R=RESULT, box=el('#results'); if(!R){ box.innerHTML=''; return; }
+ const rk=rankCols();
+ let h=`<h2 style="margin-top:18px">Summary</h2><div class="note">Made ${esc(longDate(R.when))} from ${esc(SRC.name)} in ${(R.ms/1000).toFixed(1)} s. `+
+  `${plural(R.read,'record')} read; <b>${fmt(R.kept)}</b> in the checklists; ${fmt(R.read-R.kept)} left out.</div>`+
+  (R.nameOnly.size?`<div class="note">Names for ChecklistBank: ${plural(namesOnlyCount(),'name')} in the names file ${namesOnlyCount()===1?'is':'are'} in no checklist (records used for names only, or not placed). They are listed in notes/names_not_in_any_checklist.csv.</div>`:'')+
+  (R.P.caseMerged.size?`<div class="note tbwarn">Group names that differ only in case are one group: ${esc([...R.P.caseMerged].join('; '))}.</div>`:'');
+ h+='<div class="scroll"><table><tr><th class="l">list</th><th>rows</th><th>records</th>'+rk.map(r=>`<th>${r} rows</th>`).join('')+'<th class="l">download</th></tr>'+
+  R.listArr.map((L,i)=>`<tr><td class="l">${esc(L.name)}</td><td>${fmt(L.sorted.length)}</td><td>${fmt(L.records)}</td>`+rk.map(r=>`<td>${fmt(L.byRank[r]||0)}</td>`).join('')+
+   `<td class="l"><button class="btn ghost dl1" data-i="${i}">${esc(L.file)}</button></td></tr>`).join('')+
+  `<tr class="tot"><td class="l">all lists</td><td>${fmt(R.listArr.reduce((s,L)=>s+L.sorted.length,0))}</td><td>${fmt(R.kept)}</td>`+rk.map(r=>`<td>${fmt(R.listArr.reduce((s,L)=>s+(L.byRank[r]||0),0))}</td>`).join('')+'<td></td></tr></table></div>';
+ if(!R.listArr.length) h+='<div class="warn">No record was kept, so no checklist was made. Look at the reasons below and at steps 2 and 3.</div>';
+ h+='<h3 class="sub">Records left out, by reason</h3>'+(R.leftArr.length?'<table class="mini"><tr><th>reason</th><th>records</th></tr>'+R.leftArr.map(([w,n])=>`<tr><td>${esc(w)}</td><td class="n">${fmt(n)}</td></tr>`).join('')+
+  `<tr class="tot"><td>all reasons</td><td class="n">${fmt(R.read-R.kept)}</td></tr></table>`:'<div class="note">None.</div>');
+ box.classList.remove('stale'); box.innerHTML=h;
+ box.querySelectorAll('.dl1').forEach(b=>b.onclick=()=>{ const L=RESULT.listArr[+b.dataset.i]; if(L&&isCurrent()) saveText(L.file,listCSV(L)); });
+ renderDownloads();
+}
+function renderDownloads(){
+ const box=el('#downloads'); if(!RESULT||!SHOW5){ box.innerHTML=''; return; }
+ const ok=isCurrent(), B=(id,t)=>`<button class="btn ghost" id="${id}"${ok?'':' disabled'}>${t}</button>`;
+ box.innerHTML='<div class="dl"><b>Downloads</b>'+`<button class="btn" id="dlZip"${ok?'':' disabled'}>Download all (ZIP)</button>`+B('dlReadme','README (TXT)')+B('dlNames','Names for ChecklistBank (CSV)')+B('dlAreas','1_areas (CSV)')+
+  (ok?'':'<span class="dlnote stalenote">Out of date &mdash; press Make the checklists again</span>')+
+  '<button class="btn ghost" id="dlPdf">Whole page (PDF)</button>'+
+  '<div class="dlnote">The ZIP holds every list, README.txt, 1_areas.csv (one row per list; type each area in the Area column for the Checklist Comparison), names_for_ChecklistBank.csv and notes/ (places_to_check.csv, the region table used, CHANGES.csv when decisions were applied).</div></div>';
+ if(ok){ el('#dlZip').onclick=()=>saveBlob(zipName(),zipFiles(zipEntries()));
+  el('#dlReadme').onclick=()=>saveText('README.txt',readmeText(),'text/plain');
+  el('#dlNames').onclick=()=>saveText('names_for_ChecklistBank.csv',namesCSV());
+  el('#dlAreas').onclick=()=>saveText('1_areas.csv',areasCSV()); }
+ el('#dlPdf').onclick=()=>window.print();
+}
+const zipName=()=>'checklists_'+fileBase(SRC.name.replace(/\.(txt|csv|tsv)$/i,''))+'.zip';
+function zipEntries(){
+ const R=RESULT, E=R.listArr.map(L=>({name:L.file,text:listCSV(L)}));
+ E.push({name:'README.txt',text:readmeText()},{name:'1_areas.csv',text:areasCSV()},{name:'names_for_ChecklistBank.csv',text:namesCSV()},
+  {name:'notes/places_to_check.csv',text:placesCSV()});
+ if(usesRegions()) E.push({name:'notes/region_groups.csv',text:regionNotesCSV()});
+ if(R.changeArr.length) E.push({name:'notes/CHANGES.csv',text:changesCSV()});
+ if(R.nameOnly.size) E.push({name:'notes/names_not_in_any_checklist.csv',text:namesOnlyCSV()});
+ return E;
+}
+
+/* ---------------- README ---------------- */
+function wrapText(s,ind,w){ ind=ind||''; w=w||100; const out=[]; let line=ind;
+ String(s).split(' ').forEach(word=>{ if(line.length>ind.length&&line.length+1+word.length>w){ out.push(line); line=ind+'  '+word; } else line+=(line.length>ind.length?' ':'')+word; });
+ out.push(line); return out; }
+function padTable(head,rows,right){ const all=[head,...rows], W=head.map((_,c)=>Math.max(...all.map(r=>String(r[c]).length)));
+ return all.map(r=>'  '+r.map((v,c)=>right[c]?String(v).padStart(W[c]):String(v).padEnd(W[c])).join('  ').replace(/\s+$/,'')); }
+function readmeText(){
+ const R=RESULT, S=R.S, P=R.P, s=SRC.sum, o=[], para=(t,ind)=>o.push(...wrapText(t,ind)), nl=()=>o.push('');
+ const cit=pyStrip(el('#citation').value);
+ o.push('CHECKLISTS MADE FROM A GBIF OCCURRENCE DOWNLOAD'); nl();
+ o.push('Citation of the download (as given):','  '+(cit||'citation not given'));
+ para(`Made on ${longDate(R.when)} with ${TOOL_NAME} ${VERSION}, from the file ${SRC.name} (${SRC.format}), which holds ${fmt(R.read)} records.`);
+ nl(); o.push('1. WHICH RECORDS WERE KEPT (step 2)');
+ const K=[...s.kinds.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0])), kk=new Set(S.kinds), kn=k=>`${k||'(none)'} (${fmt(s.kinds.get(k))} in the file)`;
+ para(`Kinds of record kept (basisOfRecord): ${K.filter(([k])=>kk.has(k)).map(([k])=>kn(k)).join(', ')}.`,'  ');
+ const kNo=K.filter(([k])=>!kk.has(k)&&P.namesOnly.has(k)); if(kNo.length) para(`Kinds used for names only: ${kNo.map(([k])=>kn(k)).join(', ')}. Their records are in no checklist; their names are in names_for_ChecklistBank.csv.`,'  ');
+ const kOut=K.filter(([k])=>!kk.has(k)&&!P.namesOnly.has(k)); if(kOut.length) para(`Kinds of record left out: ${kOut.map(([k])=>kn(k)).join(', ')}.`,'  ');
+ para('Records whose occurrenceStatus is ABSENT are always left out; any other value, or none, is kept.','  ');
+ const C=[...s.countries.entries()].sort((a,b)=>b[1]-a[1]||cpCmp(a[0],b[0])), cs=new Set(S.countries);
+ para(`Countries kept (countryCode): ${C.filter(([c])=>cs.has(c)).map(([c,n])=>`${c} (${fmt(n)})`).join(', ')}.`+
+  (C.some(([c])=>!cs.has(c))?` Countries left out: ${C.filter(([c])=>!cs.has(c)).map(([c,n])=>`${c} (${fmt(n)})`).join(', ')}.`:'')+' Records with no countryCode are left out.','  ');
+ para(`Records named only to ${S.keepTo} are kept; a record named only to a higher rank is left out. Each row takes its name from GBIF's species column; if that is empty, from genus, then family${P.ranks.includes('order')?', then order':''}${P.ranks.includes('class')?', then class':''}.`,'  ');
+ para(`Columns above family: ${S.higher?'class and order':'none'}.`,'  ');
+ nl(); o.push('2. HOW THE RECORDS WERE SEPARATED (step 3)');
+ para(`Separate by: ${DIM_WORDS[S.sep1]}.`+(S.sep2?` Within each, by: ${DIM_WORDS[S.sep2]}. Each group is named FIRST_SECOND.`:''),'  ');
+ P.dims.forEach(d=>{
+  if(d.type==='country') para('Country: each group is the ISO 3166 three-letter code of the record\'s countryCode.','  ');
+  if(d.type==='regions'){
+   para('A country with neither region groups nor areas is one group, named by its ISO 3166 three-letter code.','  ');
+   const byC=new Map(); REGIONS.filter(r=>r.group).forEach(r=>{ (byC.get(r.cc)||byC.set(r.cc,[]).get(r.cc)).push(r); });
+   if(!byC.size) para('Region groups: none.','  ');
+   byC.forEach((rs,cc)=>para(`Region groups for ${cc}: ${rs.map(r=>`${r.region} -> ${r.group}`).join('; ')}. Every other region of ${cc} -> ${iso3(cc)} (the country's own group). The table is in notes/region_groups.csv.`,'  '));
+   if(P.feats.length){ para(`Areas by coordinates: ${S.areas.name}, group names from the property "${S.areas.prop}": ${P.feats.map(f=>`${f.group} (${f.cc?'used for country '+f.cc:'used for every country'})`).join('; ')}. Records of a country outside all its polygons go to the country's own group.`,'  ');
+    para(`N, the distance from an area's edge: ${P.nearKm} km, measured to the nearest edge of any polygon of the record's country.`,'  '); }
+   else para('Areas by coordinates: none loaded.','  ');
+   para('Rule for a record of a country that has region groups or areas:','  ');
+   para('1. Coordinates are usable when both are present and the record\'s issue field contains none of COUNTRY_COORDINATE_MISMATCH, ZERO_COORDINATE, COORDINATE_INVALID, COORDINATE_OUT_OF_RANGE.','    ');
+   para(`2. With usable coordinates and areas loaded: the coordinates decide, except within N km of an area's edge (here N = ${P.nearKm}), where a region group named on the record decides, if there is one.`,'    ');
+   para('3. With no usable coordinates (or no areas loaded): the region group decides, if there is one.','    ');
+   para('4. Otherwise the record cannot be placed. It goes into no list, and it is listed in step 4.','    ');
+   para('A region whose group cell was left empty belongs to the country\'s own group.','  ');
+   if(P.caseMerged.size) para(`Group names that differ only in case are one group: ${[...P.caseMerged].join('; ')}.`,'  ');
+  }
+  if(d.type==='elev'){ para(`Elevation bands, from the limits ${d.limits.join(', ')} m (GBIF's elevation column): ${d.labels.join('; ')}.`,'  ');
+   para(`Highest believable elevation: ${fmt(d.max)} m. ${plural(d.tooHigh,'record')} with a higher elevation ${d.tooHigh===1?'was':'were'} counted as having no elevation.`,'  '); }
+  if(d.type==='year') para(d.single?'Year: one group per year (GBIF\'s year column).':`Year, in ranges from the limits ${d.limits.join(', ')} (GBIF's year column): ${d.labels.join('; ')}.`,'  ');
+  if(d.type==='month') para('Month: Jan to Dec, from GBIF\'s month column.','  ');
+  if(d.type==='lat') para(`Latitude bands, from the limits ${d.limits.join(', ')} degrees (GBIF\'s decimalLatitude; a band includes its lower limit; coordinates with the issues COUNTRY_COORDINATE_MISMATCH, ZERO_COORDINATE, COORDINATE_INVALID or COORDINATE_OUT_OF_RANGE count as no latitude): ${d.labels.join('; ')}.`,'  ');
+ });
+ const miss=P.dims.filter(d=>d.miss); if(miss.length) para(`Records without ${miss.map(d=>d.type==='elev'?'an elevation':d.type==='lat'?'a usable latitude':'a '+d.type).join(' or ')}: ${P.missingOwn?'a group of their own ('+miss.map(d=>'"'+d.miss+'"').join(', ')+').':'left out.'}`,'  ');
+ nl(); o.push('3. DOUBTFUL PLACES (step 4)');
+ if(P.placeDim<0) para('Not used: the records were not separated by country.','  ');
+ else {
+  const A=R.placeArr; if(!A.length) para('None: every record kept was placed without doubt.','  ');
+  else { para(`${plural(A.length,'place')} (${plural(A.reduce((t,p)=>t+p.n,0),'record')}) were listed for checking; they are in notes/places_to_check.csv. By reason:`,'  ');
+   const by=new Map(); A.forEach(p=>{ const e=by.get(p.why)||{places:0,n:0}; e.places++; e.n+=p.n; by.set(p.why,e); });
+   by.forEach((e,w)=>para(`${w}: ${plural(e.places,'place')}, ${plural(e.n,'record')}`,'    ')); }
+  if(!R.changeArr.length&&!P.decisions.size) para('Decisions: none. Every listed record keeps the placement shown.','  ');
+  else { const moved=R.changeArr.filter(c=>c.tool!==c.decision).reduce((t,c)=>t+c.n,0);
+   para(`Decisions applied: ${plural(P.decisions.size,'place')}; ${plural(R.changeArr.reduce((t,c)=>t+c.n,0),'record')} affected, ${fmt(moved)} of them moved or left out. A decision applies to every record with the same country, latitude, longitude and region (and, where a record has no coordinates, the same locality). Undecided places keep the tool's placement. Each change (also in notes/CHANGES.csv):`,'  ');
+   R.changeArr.forEach(c=>para(`${c.cc}, latitude ${c.lat||'(none)'}, longitude ${c.lon||'(none)'}, region "${c.region}"${c.loc?', locality "'+c.loc+'"':''}: placed by the tool in ${c.tool} (${c.why}); decision: ${c.decision}; ${plural(c.n,'record')}.`,'    '));
+   if(R.decUnused.length) para(`${plural(R.decUnused.length,'decision')} matched no record.`,'  '); }
+  if(P.badDec.length) para(`${plural(P.badDec.length,'decision')} not used, because ${P.badDec.length===1?'it names':'they name'} no group of these lists: `+
+   P.badDec.map(([k,d])=>{ const p=DECISIONS.get(k)||{}; return `${p.cc||''} latitude ${p.lat||'(none)'}, longitude ${p.lon||'(none)'}, region "${p.region||''}": "${d}"`; }).join('; ')+'. Those places keep the tool\'s placement.','  ');
+ }
+ nl(); o.push('4. THE CHECKLISTS (step 5)');
+ const rk=R.ranks;
+ o.push(...padTable(['list','file','rows','records'].concat(rk),R.listArr.map(L=>[L.name,L.file,fmt(L.sorted.length),fmt(L.records)].concat(rk.map(r=>fmt(L.byRank[r]||0)))).concat([['all lists','',fmt(R.listArr.reduce((t,L)=>t+L.sorted.length,0)),fmt(R.kept)].concat(rk.map(r=>fmt(R.listArr.reduce((t,L)=>t+(L.byRank[r]||0),0))))]),
+  [false,false,true,true].concat(rk.map(()=>true))));
+ nl(); para(`Records read: ${fmt(R.read)}. In the checklists: ${fmt(R.kept)}. Left out: ${fmt(R.read-R.kept)}, by reason:`,'  ');
+ if(!R.leftArr.length) para('none','    '); else o.push(...padTable(['reason','records'],R.leftArr.map(([w,n])=>[w,fmt(n)]),[false,true]).map(l=>'  '+l));
+ nl(); o.push('5. FILES');
+ para('<group>.csv: one checklist per group, one row per taxon per group.','  ');
+ para('1_areas.csv: one row per list (Region = the file name without .csv). Type each area in the Area column, in any one unit, and load it in the Checklist Comparison.','  ');
+ para('names_for_ChecklistBank.csv: every distinct name in all the lists, with its rank, sorted; ready for ChecklistBank\'s name matching.'+(R.nameOnly.size?` It also holds the names of records that are in no checklist (kinds used for names only, and records that could not be placed): ${plural(namesOnlyCount(),'name')} that ${namesOnlyCount()===1?'is':'are'} in no checklist.`:''),'  ');
+ if(R.nameOnly.size) para('notes/names_not_in_any_checklist.csv: those names, with the number of records, the reason, and the gbifID of each record.','  ');
+ para('notes/places_to_check.csv: the doubtful places of step 4, one row per place, with any decision and the gbifID of every record there (see a record at https://www.gbif.org/occurrence/ followed by its gbifID).','  ');
+ if(usesRegions()) para('notes/region_groups.csv: the region table used (group_used is the group a record naming that region goes to).','  ');
+ if(R.changeArr.length) para('notes/CHANGES.csv: every decision applied, with the number of records it moved and their gbifIDs.','  ');
+ nl(); o.push('6. COLUMNS OF EACH CHECKLIST');
+ if(R.higher) para('class, order: GBIF\'s class and order columns.','  ');
+ para('family: GBIF\'s family column.','  ');
+ para('scientificName: the name from GBIF\'s species column (or genus, when no species is given); empty for rows of rank family, order or class.','  ');
+ para('rank: species, genus, family, order or class: the column the name came from.','  ');
+ para('GBIF_record_count: records behind the row. GBIF_specimen_records: PRESERVED_SPECIMEN. GBIF_observation_records: HUMAN_OBSERVATION. GBIF_citation_records: MATERIAL_CITATION. Other kinds kept count in GBIF_record_count only. GBIF_georeferenced_records: records with a decimalLatitude.','  ');
+ para('names_as_submitted: the distinct values of verbatimScientificName (scientificName where that is empty), sorted with case ignored, joined with " | ".','  ');
+ para(`name_fields_disagree: "yes" for a species row when ${P.hasAcc?'acceptedScientificName':'scientificName (this download has no acceptedScientificName)'}, with spaces collapsed, does not begin with the species name, for any record of the row.`,'  ');
+ nl(); o.push(authorLineText()); o.push(AI_LINE); para(LICENCE_TEXT);
+ return o.join('\n')+'\n';
+}
+
+/* ---------------- saving ---------------- */
+function saveBlob(name,blob){ const a=document.createElement('a'), u=URL.createObjectURL(blob); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),60000); }
+const saveText=(name,text,type)=>saveBlob(name,new Blob([text],{type:(type||'text/csv')+';charset=utf-8'}));
+
+/* ---------------- ZIP, written by hand: stored entries, CRC-32, UTF-8 names (bit 11) — the Cleaner's writer ---------------- */
+const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipFiles(entries){
+ const enc=new TextEncoder(), d=new Date();
+ const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ const parts=[], central=[]; let off=0;
+ entries.forEach(({name,text})=>{ const nb=enc.encode(name), data=enc.encode(text), crc=crc32(data);
+  const L=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,nb.length,2],[28,0,2]]
+   .forEach(([o,v,n])=>n===4?L.setUint32(o,v,true):L.setUint16(o,v,true));
+  parts.push(new Uint8Array(L.buffer),nb,data);
+  const Cd=new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]]
+   .forEach(([o,v,n])=>n===4?Cd.setUint32(o,v,true):Cd.setUint16(o,v,true));
+  central.push(new Uint8Array(Cd.buffer),nb); off+=30+nb.length+data.length; });
+ const cdSize=central.reduce((s,p)=>s+p.length,0), E=new DataView(new ArrayBuffer(22));
+ [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,entries.length,2],[10,entries.length,2],[12,cdSize,4],[16,off,4],[20,0,2]]
+  .forEach(([o,v,n])=>n===4?E.setUint32(o,v,true):E.setUint16(o,v,true));
+ return new Blob([...parts,...central,new Uint8Array(E.buffer)],{type:'application/zip'});
+}
+
+/* ---------------- results go out of date when anything they depend on changes ---------------- */
+function settingsChanged(){
+ syncPanels();
+ const cur=isCurrent();
+ [['#placesBox','stale4','Out of date &mdash; press Find the doubtful places or Make the checklists again'],['#results','stale5','Out of date &mdash; press Make the checklists again']].forEach(([s,id,msg])=>{
+  const box=el(s), note=el('#'+id);
+  if(RESULT&&!cur&&box.innerHTML){ box.classList.add('stale'); if(!note) box.insertAdjacentHTML('afterbegin',`<div class="warn" id="${id}">${msg}</div>`); }
+  else { box.classList.remove('stale'); if(note) note.remove(); } });
+ renderDownloads(); refreshButtons();
+}
+function refreshButtons(){
+ const have=!!(SRC&&SRC.sum), cur=isCurrent();
+ el('#srcBtn').disabled=BUSY; el('#exBtn').disabled=BUSY;
+ el('#placesBtn').disabled=BUSY||!have; el('#makeBtn').disabled=BUSY||!have;
+ el('#placesDl').disabled=BUSY||!cur||!RESULT||RESULT.P.placeDim<0;
+ el('#decBtn').disabled=BUSY||!have; el('#decClear').disabled=BUSY||!DECISIONS.size;
+ el('#makeWhy').textContent=!have?'Load a download first.':BUSY?'Reading…':'';
+}
+
+/* ---------------- wiring ---------------- */
+el('#srcBtn').onclick=()=>el('#srcFile').click();
+el('#srcFile').onchange=ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(f) loadFile(f); };
+el('#step2').addEventListener('change',e=>{ const t=e.target; if(t.classList&&t.classList.contains('kind')){ const n=els('input.kindN').find(x=>x.value===t.value); if(n){ n.disabled=t.checked; if(t.checked) n.checked=false; } } settingsChanged(); });
+el('#step3').addEventListener('change',e=>{ if(e.target.id==='areaProp') renderAreas(); if(e.target.id==='regFilter'){ renderRegionTable(); return; } settingsChanged(); });
+el('#step3').addEventListener('input',e=>{ if(['nearKm','elevLimits','elevMax','yearLimits','latLimits'].includes(e.target.id)) settingsChanged(); });
+el('#regDl').onclick=()=>{ if(REGIONS.length) saveText('region_table.csv',regionTableCSV()); };
+el('#regLoadBtn').onclick=()=>el('#regFile').click();
+el('#regFile').onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+ try{ if(!SRC||!SRC.sum) el('#regMsg').innerHTML='<div class="tbprob">Load a download first: the table is matched to the regions in it.</div>'; else loadRegionTable(await readSmallFile(f),f.name); }
+ catch(e){ el('#regMsg').innerHTML=`<div class="tbprob">${esc(e.message)}</div>`; } opDone(); };
+el('#areaLoadBtn').onclick=()=>el('#areaFile').click();
+el('#areaFile').onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+ try{ loadAreas(await readSmallFile(f),f.name); }catch(e){ el('#areaInfo').innerHTML=`<div class="tbprob">${esc(e.message)}</div>`; } opDone(); };
+el('#areaRemove').onclick=()=>{ AREAS=null; el('#areaProp').innerHTML=''; el('#areaProp').disabled=true; el('#areaRemove').hidden=true; renderAreas(); settingsChanged(); };
+el('#placesBtn').onclick=async()=>{ if(BUSY||!SRC) return; if(!isCurrent()) await runPass(el('#prog4')); if(isCurrent()){ renderPlaces(); if(SHOW5) renderResults(); } settingsChanged(); opDone(); };
+el('#makeBtn').onclick=async()=>{ if(BUSY||!SRC) return; if(!isCurrent()) await runPass(el('#prog5')); if(RESULT&&isCurrent()){ SHOW5=true; renderPlaces(); renderResults(); } settingsChanged(); opDone(); };
+el('#placesDl').onclick=()=>{ if(isCurrent()) saveText('places_to_check.csv',placesCSV()); };
+el('#decBtn').onclick=()=>el('#decFile').click();
+el('#decFile').onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+ try{ const ok=loadDecisions(await readSmallFile(f),f.name);
+  if(ok&&RESULT){ await runPass(el('#prog4')); if(isCurrent()){ renderPlaces(); if(SHOW5) renderResults(); } } }
+ catch(e){ el('#decMsg').innerHTML=`<div class="tbprob">${esc(e.message)}</div>`; }
+ settingsChanged(); opDone(); };
+el('#decClear').onclick=()=>{ DECISIONS.clear(); el('#decMsg').innerHTML='<div class="note">Decisions cleared.</div>'; els('input.dec').forEach(i=>{ i.value=''; i.classList.remove('set'); }); settingsChanged(); };
+
+/* ---------------- the example: invented records, read through the same stream as a real download ---------------- */
+const EX_HEAD=['gbifID','class','order','family','genus','species','scientificName','verbatimScientificName','countryCode','stateProvince','locality',
+ 'decimalLatitude','decimalLongitude','elevation','year','month','basisOfRecord','occurrenceStatus','issue'];
+const EX_ROWS=[
+ ['1','Magnoliopsida','Fabales','Fabaceae','Vachellia','Vachellia tortilis','Vachellia tortilis (Forssk.) Galasso & Banfi','Acacia tortilis','KE','Baringo','Kampi ya Samaki','0.61','36.03','1000','1998','6','PRESERVED_SPECIMEN','PRESENT',''],
+ ['2','Magnoliopsida','Fabales','Fabaceae','Vachellia','Vachellia tortilis','Vachellia tortilis (Forssk.) Galasso & Banfi','Vachellia tortilis','KE','Turkana','Lodwar','3.12','35.6','520','2005','11','HUMAN_OBSERVATION','PRESENT',''],
+ ['3','Magnoliopsida','Fabales','Fabaceae','Vachellia','Vachellia tortilis','Vachellia tortilis (Forssk.) Galasso & Banfi','Acacia tortilis subsp. spirocarpa','ET','Afar','Awash','8.98','40.17','900','1971','9','PRESERVED_SPECIMEN','PRESENT',''],
+ ['4','Magnoliopsida','Sapindales','Burseraceae','Boswellia','Boswellia sacra','Boswellia sacra Flück.','Boswellia carteri','SO','Sanaag','Erigavo escarpment','10.62','47.37','1600','1957','3','PRESERVED_SPECIMEN','PRESENT',''],
+ ['5','Magnoliopsida','Sapindales','Burseraceae','Boswellia','Boswellia frereana','Boswellia frereana Birdw.','Boswellia frereana','SO','Bari','near Qardho','9.5','49.1','800','2010','2','HUMAN_OBSERVATION','PRESENT',''],
+ ['6','Magnoliopsida','Sapindales','Burseraceae','Commiphora','Commiphora myrrha','Commiphora myrrha (Nees) Engl.','Commiphora myrrha','SO','Bari','','','','','1929','','PRESERVED_SPECIMEN','PRESENT',''],
+ ['7','Magnoliopsida','Sapindales','Burseraceae','Commiphora','','Commiphora Jacq.','Commiphora sp.','ET','Somali','Jijiga','9.35','42.8','1650','1988','5','PRESERVED_SPECIMEN','PRESENT',''],
+ ['8','Magnoliopsida','Fabales','Fabaceae','','','Fabaceae','Leguminosae','SO','Awdal','Borama','9.93','43.18','1450','1955','10','PRESERVED_SPECIMEN','PRESENT',''],
+ ['9','Magnoliopsida','Malpighiales','Euphorbiaceae','Euphorbia','Euphorbia candelabrum','Euphorbia candelabrum Kotschy','Euphorbia candelabrum','ET','Oromia','Ziway','7.93','38.72','1640','2015','12','HUMAN_OBSERVATION','PRESENT',''],
+ ['10','Magnoliopsida','Malpighiales','Euphorbiaceae','Euphorbia','Euphorbia candelabrum','Euphorbia candelabrum Kotschy','Euphorbia candelabrum','KE','Nakuru','Lake Nakuru','-0.36','36.08','1760','2019','8','OCCURRENCE','PRESENT',''],
+ ['11','Magnoliopsida','Malpighiales','Euphorbiaceae','Euphorbia','Euphorbia candelabrum','Euphorbia candelabrum Kotschy','Euphorbia candelabrum','KE','Nakuru','Menengai','-0.2','36.07','2100','2001','4','HUMAN_OBSERVATION','ABSENT',''],
+ ['12','Magnoliopsida','Fabales','Fabaceae','Senna','Senna alexandrina','Senna alexandrina Mill.','Cassia senna','','','','','','','1902','','PRESERVED_SPECIMEN','PRESENT',''],
+ ['13','Magnoliopsida','Fabales','Fabaceae','Senna','Senna alexandrina','Senna alexandrina Mill.','Senna alexandrina','SO','','Hargeisa','9.56','44.06','1330','1958','7','PRESERVED_SPECIMEN','PRESENT','COUNTRY_COORDINATE_MISMATCH'],
+ ['14','Magnoliopsida','Fabales','Fabaceae','Senna','Senna alexandrina','Senna alexandrina Mill.','Senna alexandrina','SO','Togdheer','Burao','9.52','45.53','1040','1997','11','HUMAN_OBSERVATION','PRESENT',''],
+ ['15','Magnoliopsida','Fabales','Fabaceae','Senna','Senna alexandrina','Senna alexandrina Mill.','Senna alexandrina','ET','Afar','','11.5','41.7','','','','PRESERVED_SPECIMEN','PRESENT',''],
+ ['16','Liliopsida','Asparagales','Asparagaceae','Dracaena','Dracaena ombet','Dracaena ombet Heuglin ex Kotschy & Peyr.','Dracaena ombet','SO','Sanaag','Daallo','10.75','47.25','2000','2012','4','HUMAN_OBSERVATION','PRESENT',''],
+ ['17','Liliopsida','Asparagales','Asphodelaceae','Aloe','Aloe megalacantha','Aloe megalacantha Baker','Aloe megalacantha','ET','Oromia','Harar','9.31','42.12','1880','1966','6','MATERIAL_CITATION','PRESENT',''],
+ ['18','Liliopsida','Asparagales','Asphodelaceae','Aloe','Aloe megalacantha','Aloe megalacantha Baker','Aloe magalacantha','ET','Somali','','','','','1972','','PRESERVED_SPECIMEN','PRESENT','']];
+el('#exBtn').onclick=async()=>{ if(BUSY) return;
+ const text=[EX_HEAD,...EX_ROWS].map(r=>r.join('\t')).join('\n')+'\n';
+ el('#citation').value='Example: 18 invented records, not a GBIF download';
+ await loadFile(new File([text],'example_occurrence.txt',{type:'text/plain'}));
+ if(SRC&&SRC.sum){ el('#makeBtn').click(); }
+};
+el('#authorline').innerHTML=authorLineHTML();
+el('#ver').textContent=TOOL_NAME+' '+VERSION;
+renderAreas(); syncPanels(); refreshButtons();
+</script></body></html>

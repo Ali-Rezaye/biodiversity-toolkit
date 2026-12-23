@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<!--
+  Dichotomous Key Developer v1.1
+  Copyright (C) 2026 Somaliland Biodiversity Foundation
+  Authors: Mary E. Barkworth, Ali Rezaye
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dichotomous Key Developer — check, read and clean dichotomous keys</title>
+<style>
+:root{--paper:#f4f1ea;--ink:#23211c;--ink-soft:#5b5852;--rule:#d6cfbe;--rule2:#e6e0d1;
+ --ui:#12556e;--ui-hi:#17698a;--ui-face:#e9e3d5;
+ --serif:Georgia,'Iowan Old Style',serif;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 24px 90px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:20px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+ color:var(--ink-soft);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,4.2vw,40px);line-height:1.06;
+ margin:0 0 10px;letter-spacing:-.01em}
+.lede{font-size:16.5px;color:var(--ink-soft);max-width:70ch;margin:0}
+.startbar{background:#eef4f7;border:1px solid #c5d8e2;border-left:4px solid var(--ui);
+ border-radius:6px;padding:12px 15px;margin:0 0 20px;font-size:13.5px;line-height:1.65}
+.startbar b{color:var(--ui)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;
+ background:var(--ui-face);box-shadow:inset 0 1px 2px #0000000d}
+.seg button{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+ background:transparent;color:#615b4d;border:0;padding:7px 12px;cursor:pointer;transition:background .12s}
+.seg button+button{border-left:1px solid #00000012}
+.seg button:hover:not(:disabled){background:#ffffff9c;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ui);color:#fff;font-weight:600}
+.seg button:disabled{opacity:.34;cursor:not-allowed}
+.seg button:focus-visible{outline:2px solid var(--ui-hi);outline-offset:2px;z-index:1}
+.btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+ background:var(--ui);color:#fff;border:0;padding:9px 14px;cursor:pointer;border-radius:7px;
+ box-shadow:0 1px 0 #00000026,inset 0 1px 0 #ffffff2e}
+.btn:hover{background:var(--ui-hi)}
+.btn:disabled,.btn:disabled:hover{opacity:.38;cursor:not-allowed;background:transparent}
+.btn.ghost{background:transparent;color:var(--ui);border:1.5px solid var(--ui);box-shadow:none}
+.btn.ghost:hover{background:#12556e14}
+.btn:focus-visible{outline:2px solid var(--ui-hi);outline-offset:2px}
+h2{font-family:var(--serif);font-size:22px;margin:34px 0 6px;font-weight:600}
+h2:first-of-type{margin-top:26px}
+h2 .step{color:var(--ui)}
+h2 .h2sub{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink-soft)}
+h1.statement{font-size:clamp(22px,3vw,30px);line-height:1.22}
+.sect{font-size:14px;color:var(--ink-soft);max-width:78ch;margin:0 0 14px}
+.note{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin:6px 0 12px;line-height:1.65}
+.warn{background:#fcf1dc;border-left:3px solid #d08a2c;padding:9px 12px;font-size:13px;
+ color:#7a4f10;margin:0 0 14px;max-width:80ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin:8px 0 16px}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:right;white-space:nowrap}
+th{background:#efeade;font-weight:600}
+td.name,th.name{text-align:left;font-family:var(--serif);font-size:13px}
+caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);
+ padding-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+.area{width:104px;font-family:var(--mono);font-size:11px;padding:3px 6px;border:1px solid var(--rule);border-radius:4px}
+.del{border:0;background:none;color:#a3341f;cursor:pointer;font-size:14px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--ink);margin-right:10px;cursor:pointer}
+table.mini{font-size:12px;margin:8px 0 14px}
+table.mini td,table.mini th{text-align:left}
+.tbprob{background:#fbe9e5;border:1px solid #d9a99c;border-left:4px solid #a3341f;border-radius:6px;padding:9px 12px;margin:8px 0;font-size:13px}
+.tbwarn{color:#7a4f10}
+tr.refused td{background:#fbe9e5}
+h3.ncrank{font-family:var(--mono);font-size:12px;font-weight:600;margin:14px 0 2px}
+.hl{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--ui);border-radius:6px;padding:10px 14px;margin:2px 0 18px;font-size:13.5px;line-height:1.75}
+.hl b{font-family:var(--mono);font-size:12px}
+.dl{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:9px 12px;margin:14px 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.dl>b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.dlnote{font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.dl>div.dlnote{flex-basis:100%}
+.dlgrp{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 2px 0 10px}
+footer{margin-top:44px;border-top:2px solid var(--ink);padding-top:16px;
+ font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.75}
+.authors{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.75}
+.authors a{color:var(--ui)}
+.licence{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6;margin:6px 0 0;max-width:110ch}
+.licence a{color:inherit}
+.printonly{display:none}
+/* ---- Key Developer additions, in the Cleaner's style ---- */
+td.wrapc,th.wrapc{white-space:normal;overflow-wrap:anywhere;min-width:9em}
+td.ill{min-width:18em;max-width:44em}
+.also{font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.wk{font-family:var(--mono);font-size:9.5px;color:var(--ui);text-decoration:none;border:1px solid var(--rule);border-radius:3px;padding:0 3px;margin-left:5px}
+details.km{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px}
+details.km>summary{cursor:pointer;font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere}
+details.km label{display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin:8px 0 0}
+details.km input,details.km textarea{display:block;width:min(900px,100%);font-family:var(--serif);font-size:13.5px;line-height:1.45;padding:6px 8px;border:1px solid var(--rule);border-radius:5px;background:#fff}
+.kmshow{font-size:13px;line-height:1.5;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid var(--rule)}
+.kmshow div{margin:0 0 4px}
+body.reader header,body.reader .startbar,body.reader .warn,body.reader .sec,body.reader #viewSec>h2,body.reader #viewSec>.sect,body.reader #downloads,body.reader #viewPage{display:none!important}
+#readHead h1{font-size:26px;line-height:1.25;margin:0 0 14px}
+select{font-family:var(--mono);font-size:11.5px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+input.keyto{width:15em;max-width:60vw;font-family:var(--serif);font-size:13px;padding:4px 7px;border:1px solid var(--rule);border-radius:4px;background:#fff}
+input.keyto:focus{outline:2px solid var(--ui-hi);outline-offset:1px}
+.btn.sm{font-size:10px;padding:5px 8px}
+.msgs{margin:0 0 14px}
+.msgs .warn{margin:0 0 6px}
+table.items td{white-space:normal;text-align:left;vertical-align:top}
+table.items td.det{min-width:16em;max-width:60em;overflow-wrap:anywhere}
+table.items tr.rfault td{background:#fbe9e5}
+.kind{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.pre{white-space:pre-wrap;font-family:var(--mono);background:#f6f3ec;padding:0 3px;border-radius:3px}
+details.kr{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 12px}
+details.kr>summary{cursor:pointer;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+details.kr>summary b{font-family:var(--serif);font-size:14px}
+.ok{color:#2f6b52}
+.bad{color:#a3341f;font-weight:600}
+.kv{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 14px;margin:6px 0 18px;font-size:14px;line-height:1.5}
+.kvh{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:0 0 8px;overflow-wrap:anywhere}
+.bc{padding:5px 0;border-bottom:1px solid var(--rule2)}
+.bc:last-child{border-bottom:0}
+.ln{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:2px 0}
+.ln .lab{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.ln .lt{overflow-wrap:anywhere}
+.ln .ld{text-align:right;max-width:40vw;overflow-wrap:anywhere;font-weight:600}
+.ln .ld.num{font-family:var(--mono);font-weight:400;font-size:12px}
+.ind .ln{padding-left:min(calc(var(--d) * 18px),42%)}
+.ind .cm{padding-left:min(calc(var(--d) * 18px),42%)}
+.ind h4,.brk h4{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a3341f;margin:14px 0 4px}
+.fmark{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:400;background:#fbe9e5;color:#a3341f;border:1px solid #d9a99c;border-radius:4px;padding:0 5px;margin-left:6px;white-space:normal;line-height:1.5}
+.cm{font-family:var(--mono);font-size:10.5px;color:#a3341f}
+a.keylink{color:var(--ui);text-decoration:underline}
+.walk .path{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin:0 0 10px;overflow-wrap:anywhere}
+.walk .wc{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px;overflow-wrap:anywhere}
+.leadbtn{display:block;width:100%;text-align:left;font-family:var(--serif);font-size:16px;line-height:1.45;background:#fff;color:var(--ink);
+ border:1.5px solid var(--ui);border-radius:8px;padding:14px 16px;margin:0 0 10px;cursor:pointer;overflow-wrap:anywhere}
+.leadbtn:hover{background:#eef4f7}
+.leadbtn:focus-visible{outline:2px solid var(--ui-hi);outline-offset:2px}
+.leadbtn[aria-disabled=true]{border-color:#d9a99c;background:#fbf6f4;cursor:not-allowed}
+.leadbtn .nodest{display:block;font-family:var(--mono);font-size:11px;color:#a3341f;margin-top:6px}
+.result{font-size:20px;margin:6px 0 14px;overflow-wrap:anywhere}
+.walk .bar{margin-top:10px}
+.lnk td{white-space:normal}
+@media (max-width:600px){ .wrap{padding:22px 14px 70px} .ln{grid-template-columns:2.2em minmax(0,1fr) auto;gap:2px 6px} .ind .ln,.ind .cm{padding-left:min(calc(var(--d) * 9px),30%)} }
+@media print{
+ @page{margin:12mm}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .startbar,.bar,.warn,.msgs,#downloads,.noprint,button,input[type=file],select{display:none!important}
+ .printonly{display:block;font-family:var(--mono);font-size:9pt;color:#5b5852;margin:0 0 6px}
+ .scroll{overflow:visible!important}
+ table{font-size:8pt}
+ th,td{padding:3px 5px;white-space:normal}
+ h2{break-after:avoid}
+ a{color:inherit;text-decoration:none}
+ details.kr{border:0;padding:0}
+ input.keyto{border:0;padding:0}
+ body.printview header,body.printview .sec,body.printview #viewSec>h2,body.printview #viewSec>.sect{display:none!important}
+ body.printview #viewSec{display:block}
+ body.printview .kv{border:0;padding:0;margin:0 0 10px;font-size:10pt}
+ body.printview .walk .leadbtn{display:block!important;border:1px solid #999;page-break-inside:avoid}
+ body.printview .walk .bar{display:none!important}
+ .ln,.bc{break-inside:avoid}
+ .wk{display:none}
+ body.printview #readHead{display:none}
+ footer{margin-top:18px;break-inside:avoid}
+}
+</style></head>
+<body><div class="wrap">
+<header>
+ <p class="eyebrow">Dichotomous key developer &middot; any group of organisms &middot; runs offline</p>
+ <h1 class="statement">Check, read and clean dichotomous keys &mdash; every fault reported, every term counted, linked keys walked through.</h1>
+ <p class="lede">Load one or more dichotomous keys kept in Excel or CSV. The developer reports the faults in each key,
+  makes a table of the terms it uses, lets you read and walk through the keys with parent and child keys linked, and
+  writes a clean copy of each key ready for KeyBase. It publishes nothing and sends nothing anywhere.</p>
+</header>
+<div class="startbar">
+ <b>Start here:</b> 1. Add your keys (.xlsx, .csv or .txt) &mdash; three columns: lead number, statement, destination,
+ and an optional fourth column with a web link. Select several files at once to load them together.
+ 2. In <b>This is the key to:</b> type the taxon each key covers; a lead that ends at that taxon in another key is then
+ linked to it. 3. Under the list of keys, write each key&rsquo;s citation and a short description; they are shown with the key and saved with it. 4. Read the report, the terms and the keys, then download. Your original files are never changed.
+ Nothing is uploaded; the file runs entirely in your browser.
+ <button class="btn ghost" id="exBtn">Try the example</button>
+</div>
+<div class="warn">The developer checks how a key is built and how it is worded. It does not judge whether a character is
+ right: the choice of the most reliable character first is the author&rsquo;s judgement and is not checked.</div>
+
+<section class="sec" id="keysSec">
+<h2><span class="step">1</span> &middot; Keys</h2>
+<div class="bar"><button class="btn" id="addBtn">Add keys&hellip;</button><input type="file" id="addFile" accept=".xlsx,.csv,.txt,.tsv" multiple hidden>
+ <button class="btn ghost" id="clearBtn">Clear</button>
+ <span class="note" style="margin:0">A file named KEYSET.csv loaded with the keys fills the &ldquo;This is the key to:&rdquo; boxes, the titles, the citations and the descriptions.</span></div>
+<div class="msgs" id="msgs"></div>
+<div id="keyList"></div>
+<div id="downloads"></div>
+</section>
+
+<section class="sec" id="linksSec">
+<h2><span class="step">2</span> &middot; Links between keys</h2>
+<div class="sect">A lead is linked to a loaded key when the taxon it ends at, or the name in curly brackets after it,
+ is the name in that key&rsquo;s &ldquo;This is the key to:&rdquo; box (capitals and extra spaces do not matter).</div>
+<div id="linksBox"></div>
+</section>
+
+<section class="sec" id="reportSec">
+<h2><span class="step">3</span> &middot; Report</h2>
+<div class="sect"><b>Faults</b> must be fixed. <b>Notes</b> are for you to look at; the developer never changes wording.
+ The choice of the most reliable character first is the author&rsquo;s judgement and is not checked.</div>
+<div id="reportBox"></div>
+</section>
+
+<section class="sec" id="termsSec">
+<h2><span class="step">4</span> &middot; Terms</h2>
+<div class="sect">Every word in the statements, counted as a whole word or whole phrase, ignoring capitals: &ldquo;cerci&rdquo;
+ never matches inside another word. <b>Couplets</b> and <b>Leads</b> count the couplets and leads that use the term;
+ <b>Taxa below</b> counts the different end taxa that can be reached from those couplets. Numbers, units (mm, cm, m)
+ and common short words are left out. <b>Paths</b> counts the ways through the key, from the first couplet to an end
+ taxon, that use the term. <b>W</b> looks the term up on Wikipedia.</div>
+<div class="sect">Load a glossary to sort the terms. It has three columns, <b>term</b>, <b>category</b> and <b>also</b>, and an
+ optional fourth, <b>link</b>. The category is one of: structure, modification, descriptive, taxon, omit. Terms marked
+ <b>omit</b> are left out of the tables. Terms marked <b>taxon</b> are names used in the leads; they get a table of their own.
+ <b>also</b> is not a category: it holds the other forms of the same term, separated by semicolons (plurals, adjectives, other
+ spellings), so that &ldquo;chelicera&rdquo; with also &ldquo;chelicerae; cheliceral&rdquo; is counted as one term. <b>link</b> is the address of a
+ web page that explains the term; without it, W searches Wikipedia.</div>
+<div class="bar"><span class="lbl">Terms of</span><select id="termKey" aria-label="Terms of which key"></select>
+ <button class="btn" id="glosBtn">Load glossary&hellip;</button><input type="file" id="glosFile" accept=".csv,.txt,.xlsx" hidden>
+ <button class="btn ghost" id="glosStart">Starting glossary (CSV)</button></div>
+<div id="glosBox"></div>
+<div id="termsBox"></div>
+</section>
+
+<div id="readHead"></div>
+<section id="viewSec">
+<h2><span class="step">5</span> &middot; Read the keys</h2>
+<div class="sect">Indented: each lead is followed at once by the couplet it leads to. Bracketed: the two leads of each
+ couplet together, in number order. Interactive: one couplet at a time. A taxon that has a loaded key is a link.
+ A key with faults can still be read; each fault is marked where it is. <b>Key as a web page</b> saves one HTML file that
+ opens with the loaded keys already in it, with their citations and links between them, and nothing else of this tool on
+ show: put it on a website or send it to students. It works offline.</div>
+<div class="bar"><span class="lbl">Key</span><select id="viewKey" aria-label="Key to read"></select>
+ <div class="seg" role="group" aria-label="View"><button data-m="indented">Indented</button><button data-m="bracketed">Bracketed</button><button data-m="interactive">Interactive</button></div>
+ <button class="btn ghost" id="viewPdf">This view (PDF)</button><button class="btn ghost" id="viewPage">Key as a web page (HTML)</button><span class="note" style="margin:0">Choose &lsquo;Save as PDF&rsquo; in the print dialog.</span></div>
+<div id="viewBox"></div>
+</section>
+
+<footer>
+ <span id="footNote">Keys are read from the first worksheet of an .xlsx file that holds couplets, or from comma-, tab- or
+ semicolon-separated text. The developer writes UTF-8, comma-separated files; your originals are untouched.</span> <span id="ver"></span>
+<div class="authors" id="authorline"></div>
+ <div class="licence" id="licence">© 2026 Somaliland Biodiversity Foundation. Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later): you may use, copy, change and share it; shared copies and changed versions must stay under the same licence. It comes with no warranty. Newest version, source and licence text: <a href="https://ali-rezaye.github.io/biodiversity-toolkit/" target="_blank" rel="noopener">https://ali-rezaye.github.io/biodiversity-toolkit/</a> · Problems, suggestions and questions: <a href="mailto:mary.barkworth@usu.edu">mary.barkworth@usu.edu</a></div>
+</footer>
+</div>
+<script>
+/* The page as it was written, taken before anything is drawn. “Key as a web page” saves a copy of it with the keys inside. */
+const PAGE_SRC=(()=>{ let t=''; document.childNodes.forEach(n=>{ t+=n.nodeType===10?'<!DOCTYPE html>\n':n.nodeType===8?'<!--'+n.data+'-->\n':n.nodeType===1?n.outerHTML:''; }); return t; })();
+const VERSION='v1.1';
+const AUTHORS=[{name:'Mary E. Barkworth',aff:'Somaliland Biodiversity Foundation; Utah State University',orcid:'0000-0001-9785-1538'},
+ {name:'Ali Rezaye',aff:'Somaliland Biodiversity Foundation',orcid:'0009-0003-3560-4672'}];
+const TOOL_NAME='Dichotomous Key Developer';
+const AI_LINE='Developed with assistance from Claude (Anthropic).';
+function authorLineHTML(){ return 'Software: '+AUTHORS.map(a=>`${esc(a.name)} (${esc(a.aff)}, ORCID <a href="https://orcid.org/${a.orcid}" target="_blank" rel="noopener">${a.orcid}</a>)`).join(' &middot; ')+
+  ` &middot; ${TOOL_NAME} ${VERSION}<br>${AI_LINE}`; }
+/* ---------------- Dichotomous Key Developer: the tool's own code ---------------- */
+const el=s=>document.querySelector(s);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const clean=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const nk=s=>clean(s).toLowerCase();
+const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
+const joinAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+/* ====================== shared csv reader ====================== *
+ *  sniffDelim and parseCSV, copied unchanged from Checklist Cleaner v1.2.
+ *  One delimiter per file; the whole text is parsed at once, so a quoted
+ *  cell may hold the delimiter or a line break and still come back whole.
+ * ================================================================ */
+function sniffDelim(line){ return line.includes('\t')?'\t':line.includes(',')?',':line.includes(';')?';':','; }
+function parseCSV(text,d){
+ const rows=[]; let row=[],cur='',q=false,i=0; const n=text.length;
+ while(i<n){ const ch=text[i];
+  if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i+=2; continue; } q=false; i++; continue; } cur+=ch; i++; continue; }
+  if(ch==='"'&&cur===''){ q=true; i++; continue; }
+  if(ch===d){ row.push(cur); cur=''; i++; continue; }
+  if(ch==='\r'||ch==='\n'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; i++; continue; }
+  cur+=ch; i++;
+ }
+ if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+ return rows.filter(r=>!(r.length===1&&r[0]===''));
+}
+/* ====== end shared csv reader ====== */
+function decode(buf){
+ const b=new Uint8Array(buf), bom=b.length>=3&&b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF;
+ try{ return {text:new TextDecoder('utf-8',{fatal:true}).decode(buf),enc:'UTF-8',bom}; }
+ catch(e){ return {text:new TextDecoder('windows-1252').decode(buf),enc:'Windows-1252',bom:false}; }
+}
+
+/* ---------------- reading .xlsx without a library ----------------
+   An .xlsx file is a zip: read its central directory, inflate each entry with the browser's own
+   DecompressionStream('deflate-raw') (stored entries are copied), then read the workbook, the shared
+   strings and the worksheets as XML. */
+function unzipDir(buf){
+ const b=new Uint8Array(buf), dv=new DataView(buf); let e=-1;
+ for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--) if(dv.getUint32(i,true)===0x06054b50){ e=i; break; }
+ if(e<0) throw new Error('it is not a valid .xlsx file (no zip directory found)');
+ const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const ent=new Map(), td=new TextDecoder();
+ for(let k=0;k<n;k++){
+  if(p+46>b.length||dv.getUint32(p,true)!==0x02014b50) throw new Error('its zip directory is damaged');
+  const nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true);
+  const name=td.decode(b.subarray(p+46,p+46+nl));
+  ent.set(name.toLowerCase(),{method:dv.getUint16(p+10,true),csize:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)});
+  p+=46+nl+xl+cl; }
+ return {b,dv,ent};
+}
+async function zipEntry(z,path){
+ const E=z.ent.get(path.toLowerCase()); if(!E) return null;
+ const s=E.lo+30+z.dv.getUint16(E.lo+26,true)+z.dv.getUint16(E.lo+28,true), data=z.b.subarray(s,s+E.csize);
+ if(E.method===0) return data.slice();
+ if(E.method!==8) throw new Error('it uses a compression method this page cannot read');
+ const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+ return new Uint8Array(await new Response(st).arrayBuffer());
+}
+function xmlDoc(bytes){ const d=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(bytes),'application/xml');
+ if(d.getElementsByTagName('parsererror').length) throw new Error('an XML part inside it is damaged'); return d; }
+const kids=(n,tag)=>[...n.childNodes].filter(x=>x.nodeType===1&&x.localName===tag);
+const desc=(n,tag)=>[...n.getElementsByTagNameNS('*',tag)];
+const xesc=s=>s.replace(/_x([0-9A-Fa-f]{4})_/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
+/* rich text: all runs joined; phonetic runs (rPh) are not part of the text */
+function runText(n){ return desc(n,'t').filter(t=>{ for(let p=t.parentNode;p&&p!==n;p=p.parentNode) if(p.localName==='rPh') return false; return true; }).map(t=>t.textContent).join(''); }
+function colIndex(ref){ const m=/^([A-Za-z]+)/.exec(ref||''); if(!m) return -1; let n=0; for(const ch of m[1].toUpperCase()) n=n*26+ch.charCodeAt(0)-64; return n-1; }
+/* a number cell becomes text: 1 and 1.0 both read "1" */
+function numText(s){ s=s.trim(); const x=Number(s); if(s===''||!isFinite(x)) return s; if(Number.isInteger(x)) return String(x); return String(parseFloat(x.toPrecision(15))); }
+function resolvePath(t){ const parts=(t.startsWith('/')?t.slice(1):'xl/'+t).split('/'), out=[];
+ parts.forEach(p=>{ if(p==='..') out.pop(); else if(p&&p!=='.') out.push(p); }); return out.join('/'); }
+async function readXlsx(buf){
+ const z=unzipDir(buf), get=async p=>{ const x=await zipEntry(z,p); return x?xmlDoc(x):null; };
+ const wb=await get('xl/workbook.xml'); if(!wb) throw new Error('it has no workbook inside');
+ const rels=await get('xl/_rels/workbook.xml.rels'), rmap=new Map();
+ if(rels) desc(rels,'Relationship').forEach(r=>rmap.set(r.getAttribute('Id'),r.getAttribute('Target')));
+ const ss=await get('xl/sharedStrings.xml'), SS=ss?desc(ss,'si').map(si=>xesc(runText(si))):[];
+ const sheets=[]; let k=0;
+ for(const s of desc(wb,'sheet')){ k++; let rid=null; for(const a of s.attributes) if(a.localName==='id') rid=a.value;
+  const tg=rid&&rmap.get(rid), doc=await get(tg?resolvePath(tg):'xl/worksheets/sheet'+k+'.xml');
+  sheets.push({name:s.getAttribute('name')||'sheet '+k,rows:doc?sheetRows(doc,SS):[]}); }
+ return sheets;
+}
+function sheetRows(doc,SS){
+ const out=[]; let rn=0;
+ desc(doc,'row').forEach(r=>{ rn=+r.getAttribute('r')||rn+1; const cells=[]; let ci=-1;
+  kids(r,'c').forEach(c=>{ const ix=colIndex(c.getAttribute('r')); ci=ix>=0?ix:ci+1;
+   const t=c.getAttribute('t'), v=kids(c,'v')[0]; let val='';
+   if(t==='s') val=v?(SS[+v.textContent]||''):'';
+   else if(t==='inlineStr'){ const is=kids(c,'is')[0]; val=is?xesc(runText(is)):''; }
+   else if(t==='str'||t==='e'||t==='d') val=v?xesc(v.textContent):'';
+   else if(t==='b') val=v?(v.textContent.trim()==='1'?'TRUE':'FALSE'):'';
+   else val=v?numText(v.textContent):'';
+   cells[ci]=val; });
+  for(let i=0;i<cells.length;i++) if(cells[i]==null) cells[i]='';
+  out.push({n:rn,cells}); });
+ return out;
+}
+
+/* ---------------- reading a key ----------------
+   Column 1 lead number, column 2 statement, column 3 destination, optional column 4 link.
+   Lead numbers accepted: 1 and 1 (two rows), 1a / 1b, 1 / 1', 1 / 1*. */
+const LABEL=/^(\d+)\s*([A-Za-z]|['’′*])?$/;
+const isLeadRow=c=>LABEL.test(clean(c[0]))&&!!clean(c[1]);
+const HEADWORD=/^(column\s*\d+|statements?|leads?|descriptions?|text|characters?)$/i;
+const META=/^(title|citation|cite as|description)\s*:?$/i;
+function parseDest(raw){
+ const d=clean(raw); if(!d) return {kind:'none',taxon:'',bracket:''};
+ if(/^\d+$/.test(d)) return {kind:'couplet',target:parseInt(d,10),taxon:'',bracket:''};
+ const m=d.match(/^(.*?)\s*\{\s*([^{}]*?)\s*\}$/);
+ if(m&&m[1]) return {kind:'taxon',taxon:m[1],bracket:m[2]};
+ return {kind:'taxon',taxon:d,bracket:''};
+}
+async function rowsOf(name,buf){
+ if(/\.xlsx$/i.test(name)){
+  const sheets=await readXlsx(buf), notes=[]; const pick=sheets.find(s=>s.rows.some(r=>isLeadRow(r.cells)));
+  if(pick&&sheets.length>1) notes.push(`read from sheet “${pick.name}”`);
+  sheets.forEach(s=>{ if(s===pick) return; const empty=!s.rows.some(r=>r.cells.some(x=>clean(x)));
+   notes.push(`sheet “${s.name}” ignored (${empty?'empty':'no couplets'})`); });
+  return {rows:pick?pick.rows:[],notes};
+ }
+ const d=decode(buf), text=d.text.replace(/^﻿/,''), notes=[];
+ if(d.enc!=='UTF-8') notes.push('read as Windows-1252 (not valid UTF-8)');
+ /* The shared sniffDelim prefers a comma; a semicolon file whose statements hold commas would be
+    misread, so every delimiter is tried and the one that finds the most leads is kept. */
+ const first=text.split(/\r?\n/)[0]||''; let best=null;
+ [...new Set([sniffDelim(first),',','\t',';'])].forEach(dl=>{ const R=parseCSV(text,dl), n=R.filter(isLeadRow).length; if(!best||n>best.n) best={R,dl,n}; });
+ if(best.dl!==',') notes.push(`read as ${best.dl==='\t'?'tab':'semicolon'}-separated`);
+ return {rows:best.R.map((cells,i)=>({n:i+1,cells})),notes};
+}
+function buildKey(file,rows,notes){
+ const K={file,notes,leads:[],notLeads:[],title:'',cite:'',descr:'',metaTyped:{},hasLink:false,keyTo:'',keySrc:'',id:++KEYID};
+ let seen=false;
+ rows.forEach(({n,cells})=>{
+  const c0=clean(cells[0]), raw=cells[1]==null?'':String(cells[1]), c1=clean(raw), m=c0.match(LABEL);
+  if(m&&c1){ seen=true; const d=parseDest(cells[2]), link=clean(cells[3]); if(link) K.hasLink=true;
+   K.leads.push(Object.assign({row:n,label:c0,numText:m[1],num:parseInt(m[1],10),raw,text:c1,destText:clean(cells[2]),destCell:cells[2]==null?'':String(cells[2]),link,linkCell:cells[3]==null?'':String(cells[3])},d)); return; }
+  if(!cells.some(x=>clean(x))) return;
+  const mm=!seen&&c1?c0.match(META):null;
+  if(mm){ const f=mm[1].toLowerCase(); if(f==='title') K.title=c1; else if(f==='description') K.descr=c1; else K.cite=c1; return; }
+  K.notLeads.push({row:n,cells:cells.map(clean)});
+  if(!seen&&!K.title&&c1&&!HEADWORD.test(c1)) K.title=c1;
+ });
+ return K;
+}
+/* "This is the key to:" is filled automatically only when the first word of the file name is the end name of a
+   lead (the taxon or the name in curly brackets) in another loaded key, ignoring case; the box gets the name as
+   that lead spells it. Worked out again whenever keys are added, replaced or removed, so the order of loading
+   does not matter. A box the author typed in, or one KEYSET.csv filled, is never overwritten; an automatic name
+   goes again when the key that gave it is removed. */
+const firstWord=file=>file.replace(/\.[^.]+$/,'').trim().split(/[\s_-]+/)[0]||'';
+function autoKeyTo(){
+ KEYS.forEach(K=>{ if(K.keySrc==='typed'||K.keySrc==='keyset') return;
+  const w=nk(firstWord(K.file)); let got='';
+  if(w) for(const P of KEYS){ if(P===K) continue;
+   for(const L of P.leads){ if(L.kind!=='taxon') continue; const m=[L.taxon,L.bracket].find(n=>n&&nk(n)===w); if(m){ got=m; break; } }
+   if(got) break; }
+  K.keyTo=got; K.keySrc=got?'auto':''; });
+}
+
+/* ---------------- checks on one key ---------------- */
+function sccs(nodes,next){
+ let ix=0; const I=new Map(),low=new Map(),on=new Set(),st=[],out=[];
+ const sc=v=>{ I.set(v,ix); low.set(v,ix); ix++; st.push(v); on.add(v);
+  for(const w of next(v)){ if(!I.has(w)){ sc(w); low.set(v,Math.min(low.get(v),low.get(w))); } else if(on.has(w)) low.set(v,Math.min(low.get(v),I.get(w))); }
+  if(low.get(v)===I.get(v)){ const comp=[]; let w; do{ w=st.pop(); on.delete(w); comp.push(w); }while(w!==v); out.push(comp); } };
+ nodes.forEach(v=>{ if(!I.has(v)) sc(v); });
+ return out;
+}
+/* shortest way round a strongly connected group, from s back to s */
+function cycleFrom(s,comp,next){
+ const inC=new Set(comp), prev=new Map([[s,null]]), q=[s];
+ while(q.length){ const x=q.shift(); for(const w of next(x)){ if(w===s){ const path=[]; for(let y=x;y!=null;y=prev.get(y)) path.unshift(y); return {path:[...path,s],last:x}; }
+   if(inC.has(w)&&!prev.has(w)){ prev.set(w,x); q.push(w); } } }
+ return null;
+}
+const SKIP1=new Set(['the','a','an','not','without','all']);
+function firstContent(t){ const w=t.toLowerCase().match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)||[]; let i=0;
+ while(i<w.length){ if(SKIP1.has(w[i])){ i++; continue; } if(w[i]==='at'&&w[i+1]==='least'){ i+=2; continue; } break; }
+ return w[i]||''; }
+function oneEdit(a,b){ if(a===b) return false; let la=a.length, lb=b.length; if(Math.abs(la-lb)>1) return false;
+ if(la>lb){ [a,b]=[b,a]; [la,lb]=[lb,la]; } let i=0; while(i<la&&a[i]===b[i]) i++;
+ if(la===lb) return a.slice(i+1)===b.slice(i+1); return a.slice(i)===b.slice(i+1); }
+/* a word and its plural are not a typing slip or a change of subject: segment/segments, antenna/antennae */
+const pluralPair=(a,b)=>{ if(a.length>b.length) [a,b]=[b,a]; return b===a+'s'||(a.endsWith('a')&&b===a+'e'); };
+const snip=(t,i,j)=>(i>14?'…':'')+t.slice(Math.max(0,i-14),j+14)+(j+14<t.length?'…':'');
+
+function analyseKey(K){
+ const C=new Map(), order=[];
+ K.leads.forEach(L=>{ let c=C.get(L.num); if(!c){ c={num:L.num,numText:L.numText,leads:[],faults:[]}; C.set(L.num,c); order.push(c); }
+  L.pos=c.leads.length+1; L.faults=[]; c.leads.push(L); });
+ K.C=C; K.order=order; K.first=order[0];
+ const items=[], add=o=>items.push(Object.assign({key:K.file,c:'',l:'',detail:''},o));
+ const next=n=>C.get(n).leads.filter(L=>L.kind==='couplet'&&C.has(L.target)).map(L=>L.target);
+ /* a, b */
+ K.leads.forEach(L=>{
+  if(L.kind==='none'){ L.faults.push('no destination'); add({c:L.numText,l:L.pos,kind:'fault',code:'a',what:'lead with no destination',detail:'This lead has no destination: its third column is empty.'}); }
+  else if(L.kind==='couplet'&&!C.has(L.target)){ L.faults.push(`couplet ${L.target} does not exist`); add({c:L.numText,l:L.pos,kind:'fault',code:'b',what:'destination couplet does not exist',detail:`This lead goes to couplet ${L.target}, but the key has no couplet ${L.target}.`}); }
+ });
+ /* c */
+ order.forEach(c=>{ const n=c.leads.length; if(n!==2){ c.faults.push(`${plural(n,'lead')} — a couplet needs two`);
+  add({c:c.numText,kind:'fault',code:'c',what:n===1?'couplet with one lead':`couplet with ${n} leads`,detail:`Couplet ${c.numText} has ${plural(n,'lead')}; a couplet needs exactly two.`}); } });
+ /* d: loops, found by walking the graph (strongly connected groups of couplets) */
+ K.leads.forEach(L=>{ if(L.kind==='couplet'&&L.target===L.num){ L.faults.push(`loop ${L.numText} → ${L.numText}`);
+  add({c:L.numText,l:L.pos,kind:'fault',code:'d',what:'loop',detail:`This lead points to its own couplet (loop ${L.numText} → ${L.numText}).`}); } });
+ const rank=new Map(order.map((c,i)=>[c.num,i]));
+ sccs(order.map(c=>c.num),next).filter(g=>g.length>1).forEach(g=>{
+  const s=g.slice().sort((a,b)=>rank.get(a)-rank.get(b))[0], cy=cycleFrom(s,g,next); if(!cy) return;
+  const txt=cy.path.map(n=>C.get(n).numText).join(' → '), L=C.get(cy.last).leads.find(x=>x.kind==='couplet'&&x.target===s);
+  L.faults.push(`loop ${txt}`);
+  add({c:L.numText,l:L.pos,kind:'fault',code:'d',what:'loop',detail:`This lead goes back to couplet ${C.get(s).numText}, which was already passed (loop ${txt}). Couplets in the loop: ${joinAnd(g.slice().sort((a,b)=>a-b).map(String))}.`}); });
+ /* e: couplets never reached from the first couplet, and the end taxa lost with them */
+ const reach=new Set(), st=[K.first.num];
+ while(st.length){ const x=st.pop(); if(reach.has(x)) continue; reach.add(x); next(x).forEach(y=>{ if(!reach.has(y)) st.push(y); }); }
+ K.reach=reach;
+ const un=order.filter(c=>!reach.has(c.num)).sort((a,b)=>a.num-b.num);
+ if(un.length){ const got=new Set(K.leads.filter(L=>L.kind==='taxon'&&reach.has(L.num)).map(L=>L.destText));
+  const lost=[...new Set(K.leads.filter(L=>L.kind==='taxon'&&!reach.has(L.num)).map(L=>L.destText))].filter(t=>!got.has(t));
+  un.forEach(c=>c.faults.push('never reached from the first couplet'));
+  const ns=un.map(c=>c.numText);
+  add({c:ns.join(', '),kind:'fault',code:'e',what:un.length===1?'couplet never reached':'couplets never reached',lost,
+   detail:`${un.length===1?'Couplet':'Couplets'} ${joinAnd(ns)} can never be reached from the first couplet (${K.first.numText}). `+
+   (lost.length?`End taxa lost because of it: ${joinAnd(lost)}.`:'No end taxon is lost: each one is also reached elsewhere.')}); }
+ /* taxa reachable below each couplet (for the terms table) */
+ K.below=new Map(); order.forEach(c=>{ const seen=new Set(), t=new Set(), q=[c.num];
+  while(q.length){ const x=q.pop(); if(seen.has(x)) continue; seen.add(x); C.get(x).leads.forEach(L=>{ if(L.kind==='taxon') t.add(L.destText); else if(L.kind==='couplet'&&C.has(L.target)) q.push(L.target); }); }
+  K.below.set(c.num,t); });
+ /* every way from the first couplet to an end taxon (for the Paths column and the table of terms per path) */
+ K.paths=[]; K.pathCap=false; K.leads.forEach(L=>L.pix=[]);
+ const walkP=(num,trail,on)=>{ if(K.paths.length>=5000){ K.pathCap=true; return; } const c=C.get(num); if(!c) return; on.add(num);
+  c.leads.forEach(L=>{ if(K.paths.length>=5000){ K.pathCap=true; return; } const t=trail.concat(L);
+   if(L.kind==='taxon'){ const i=K.paths.length; K.paths.push({leads:t,taxon:L.destText}); t.forEach(x=>x.pix.push(i)); }
+   else if(L.kind==='couplet'&&C.has(L.target)&&!on.has(L.target)) walkP(L.target,t,on); });
+  on.delete(num); };
+ walkP(K.first.num,[],new Set());
+ /* f: a taxon named at more than one lead */
+ const tx=new Map(); K.leads.forEach(L=>{ if(L.kind==='taxon') (tx.get(L.destText)||tx.set(L.destText,[]).get(L.destText)).push(L); });
+ K.taxa=tx;
+ tx.forEach((ls,t)=>{ if(ls.length<2) return; const ns=[...new Set(ls.map(L=>L.num))].sort((a,b)=>a-b).map(n=>C.get(n).numText);
+  add({c:ns.join(', '),kind:'note',code:'f',what:'taxon at more than one lead',taxon:t,
+   detail:`${t} is named at ${plural(ls.length,'lead')}, at couplets ${joinAnd(ns)}. This is often correct (a variable taxon keyed out twice).`}); });
+ /* g: couplet numbers missing from the sequence, or out of order */
+ const nums=order.map(c=>c.num), lo=Math.min(...nums), hi=Math.max(...nums), miss=[];
+ for(let i=lo;i<=hi;i++) if(!C.has(i)) miss.push(i);
+ if(miss.length) add({c:miss.join(', '),kind:'note',code:'g',what:'couplet numbers missing',detail:`Couplet ${miss.length===1?'number':'numbers'} ${joinAnd(miss.map(String))} ${miss.length===1?'is':'are'} missing from the sequence ${lo}–${hi}.`});
+ let mx=-Infinity, mxT='';
+ order.forEach(c=>{ if(c.num<mx) add({c:c.numText,kind:'note',code:'g',what:'couplet number out of order',detail:`Couplet ${c.numText} comes after couplet ${mxT} in the file.`}); if(c.num>mx){ mx=c.num; mxT=c.numText; } });
+ /* i: parallel leads */
+ order.forEach(c=>{ if(c.leads.length<2) return; const w=c.leads.map(L=>firstContent(L.text));
+  if(w.some(x=>x!==w[0]&&!pluralPair(x,w[0]))) add({c:c.numText,kind:'note',code:'i',what:'leads not parallel',
+   detail:'The leads begin with different words: '+c.leads.map((L,i)=>`“${w[i]||'(none)'}” (lead ${L.pos})`).join(', ')+'.'}); });
+ /* j: wording slips */
+ K.leads.forEach(L=>{ const t=L.text, r=String(L.raw).trim();
+  [['(',')'],['[',']']].forEach(([o,cl])=>{ let depth=0, at=-1; for(let i=0;i<t.length;i++){ if(t[i]===o){ if(!depth) at=i; depth++; } else if(t[i]===cl&&depth) depth--; }
+   if(depth>0) add({c:L.numText,l:L.pos,kind:'note',code:'j',what:'bracket not closed',snip:t.slice(at,at+60)+(at+60<t.length?'…':''),
+    detail:`A “${o}” is opened and not closed: “${t.slice(at,at+60)}${at+60<t.length?'…':''}”.`}); });
+  const ds=/[  ]{2,}/.exec(r); if(ds) add({c:L.numText,l:L.pos,kind:'note',code:'j',what:'two spaces in a row',snip:snip(r,ds.index,ds.index+ds[0].length),
+   detail:`Two spaces in a row: “${snip(r,ds.index,ds.index+ds[0].length)}”.`});
+  for(let i=0;i<t.length-1;i++){ const ch=t[i]; if(ch!==','&&ch!==';') continue; const nx=t[i+1];
+   if(/\s/.test(nx)||/[)\]"'”’]/.test(nx)) continue; if(ch===','&&/\d/.test(nx)&&/\d/.test(t[i-1]||'')) continue;
+   add({c:L.numText,l:L.pos,kind:'note',code:'j',what:`no space after ${ch===','?'comma':'semicolon'}`,snip:snip(t,i,i+1),detail:`No space after “${ch}”: “${snip(t,i,i+1)}”.`}); break; }
+ });
+ /* k: a word used once that is one letter away from a word used twice or more. Words of five letters or
+    more only: short words have too many real neighbours (like, line, live, lice). */
+ const wc=new Map(), wl=new Map();
+ K.leads.forEach(L=>tokens(L.text).forEach(w=>{ if(w.length<5||!isWord(w)) return; wc.set(w,(wc.get(w)||0)+1); if(!wl.has(w)) wl.set(w,L); }));
+ const common=[...wc].filter(([,n])=>n>=2).map(([w])=>w);
+ wc.forEach((n,w)=>{ if(n!==1) return; const v=common.find(x=>oneEdit(w,x)&&!pluralPair(w,x)); if(!v) return; const L=wl.get(w);
+  add({c:L.numText,l:L.pos,kind:'note',code:'k',what:'possible typing slip',detail:`“${w}” is used once in this key; “${v}”, one letter different, is used ${wc.get(v)} times.`}); });
+ /* rows that are not leads */
+ K.notLeads.forEach(r=>{ while(r.cells.length&&!r.cells[r.cells.length-1]) r.cells.pop();
+  add({c:'',kind:'note',code:'rows',what:'row not read as a lead',row:r.row,detail:`Row ${r.row}: ${r.cells.join(' | ')}`}); });
+ const kOrder={fault:0,note:1};
+ items.sort((a,b)=>kOrder[a.kind]-kOrder[b.kind]);
+ return {items,couplets:order.length,leads:K.leads.length,endTaxa:tx.size};
+}
+
+/* ---------------- the key set: one-letter end names, links, circles ---------------- */
+function setChecks(){
+ const items=[], names=new Map();
+ KEYS.forEach(K=>K.leads.forEach(L=>{ if(L.kind!=='taxon') return; [L.taxon,L.bracket].forEach(n=>{ if(!n) return;
+  const e=names.get(n)||names.set(n,{n,places:[]}).get(n); e.places.push({K,L}); }); }));
+ const N=[...names.values()];
+ for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ if(!oneEdit(N[i].n,N[j].n)) continue;
+  const where=e=>{ const by=new Map(); e.places.forEach(({K,L})=>(by.get(K)||by.set(K,new Set()).get(K)).add(L.numText)); return [...by].map(([K,s])=>`${K.file}, couplet ${[...s].join(', ')}`).join('; '); };
+  const p=N[i].places[0];
+  items.push({key:p.K.file,c:p.L.numText,l:p.L.pos,kind:'note',code:'h',what:'end names differ by one letter',
+   detail:`${N[i].n} (${where(N[i])}) and ${N[j].n} (${where(N[j])}) differ by one letter.`}); }
+ return items;
+}
+function linkSet(){
+ const byName=new Map(), items=[], links=[], linkOf=new Map();
+ KEYS.forEach(K=>{ const n=nk(K.keyTo); if(n) (byName.get(n)||byName.set(n,[]).get(n)).push(K); });
+ byName.forEach(ks=>{ if(ks.length>1) items.push({key:ks[1].file,c:'',l:'',kind:'note',code:'link',what:'two keys to one taxon',
+  detail:`${joinAnd(ks.map(k=>k.file))} are all marked as the key to ${clean(ks[0].keyTo)}; leads that end at it open ${ks[0].file}.`}); });
+ KEYS.forEach(P=>P.leads.forEach(L=>{ if(L.kind!=='taxon') return;
+  for(const nm of [L.taxon,L.bracket]){ if(!nm) continue; const ks=byName.get(nk(nm)); if(!ks) continue;
+   const x={P,L,Q:ks[0],name:nm}; links.push(x); linkOf.set(P.id+'\u0001'+L.row,x); break; } }));
+ const inc=new Map(KEYS.map(K=>[K,new Set()])); links.forEach(x=>inc.get(x.Q).add(x.P));
+ const top=KEYS.filter(K=>![...inc.get(K)].some(P=>P!==K));
+ /* only when two or more keys are loaded: a single key has nothing to be reached from */
+ if(KEYS.length>1) KEYS.forEach(K=>{ if(clean(K.keyTo)&&!inc.get(K).size) items.push({key:K.file,c:'',l:'',kind:'note',code:'link',what:'key not reached',
+  detail:`No lead in the loaded keys ends at ${clean(K.keyTo)}.`}); });
+ /* links that go round in a circle between keys */
+ const nx=K=>[...new Set(links.filter(x=>x.P===K).map(x=>x.Q))];
+ sccs(KEYS.slice(),nx).forEach(g=>{ if(g.length===1&&!nx(g[0]).includes(g[0])) return;
+  const s=g.slice().sort((a,b)=>KEYS.indexOf(a)-KEYS.indexOf(b))[0], cy=g.length===1?{path:[s,s],last:s}:cycleFrom(s,g,nx); if(!cy) return;
+  const x=links.find(l=>l.P===cy.last&&l.Q===s);
+  items.push({key:cy.last.file,c:x.L.numText,l:x.L.pos,kind:'fault',code:'circle',what:'keys linked in a circle',
+   detail:`The links go round in a circle: ${cy.path.map(K=>K.file).join(' → ')}. This lead ends at ${x.name}, which is a key above it.`}); });
+ return {links,linkOf,top,items};
+}
+
+/* ---------------- terms ---------------- */
+const STOP=new Set(('a about above after again against all also am an and any are as at be because been before being below between both but by can could '+
+ 'did do does doing down during each either else etc ever few for from further had has have having he her here hers him his how i if in into is it its itself '+
+ 'just may me might more most much must my neither no nor not of off on once only or other others our out over own same she should so some such than that the '+
+ 'their theirs them then there these they this those through thus to too under until up upon very was we were what when where whether which while who whom '+
+ 'whose why will with within without would yet you your one two three four five six seven eight nine ten eleven twelve').split(' '));
+const UNITS=new Set(['mm','cm','m','dm','km','um','µm','μm','nm']);
+const tokens=t=>t.toLowerCase().match(/\p{L}+(?:[-'’]\p{L}+)*/gu)||[];
+const isWord=w=>w.length>1&&!STOP.has(w)&&!UNITS.has(w);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const RX=new Map();
+function termRe(term){ const k=nk(term); if(!RX.has(k)) RX.set(k,new RegExp('(?<![\\p{L}\\p{N}])'+k.split(' ').map(reEsc).join('\\s+')+'(?![\\p{L}\\p{N}])','iu')); return RX.get(k); }
+function scopeOf(sel){ const ks=sel==='*'?KEYS:KEYS.filter(K=>String(K.id)===String(sel)); return {multi:sel==='*',keys:ks,leads:ks.flatMap(K=>K.leads.map(L=>({K,L})))}; }
+function termStat(forms,S){
+ const res=forms.filter(f=>clean(f)).map(termRe); let leads=0, first=null; const cp=new Map(), taxa=new Set(), ps=new Set(), hit=[];
+ S.leads.forEach(({K,L})=>{ if(!res.some(r=>r.test(L.text))) return; leads++; if(!first) first=L; hit.push({K,L}); (L.pix||[]).forEach(i=>ps.add(K.id+':'+i));
+  const s=cp.get(K)||cp.set(K,new Set()).get(K); if(!s.has(L.num)){ s.add(L.num); (K.below.get(L.num)||[]).forEach(t=>taxa.add(t)); } });
+ let couplets=0; const parts=[]; cp.forEach((s,K)=>{ couplets+=s.size; const ns=[...s].sort((a,b)=>a-b).map(n=>K.C.get(n).numText).join(', '); parts.push(S.multi?`${K.file}: ${ns}`:ns); });
+ return {leads,couplets,nums:parts.join('; '),ill:first?first.text:'',taxa:taxa.size,paths:ps.size,hit};
+}
+function wordsOf(S){ const s=new Set(); S.leads.forEach(({L})=>tokens(L.text).forEach(w=>{ if(isWord(w)) s.add(w); })); return [...s]; }
+const byLeads=(a,b)=>b.leads-a.leads||b.couplets-a.couplets||(a.term<b.term?-1:a.term>b.term?1:0);
+const TCACHE=new Map();
+function termTables(sel){
+ const ck=sel+'\u0001'+GVER+'\u0001'+KVER; if(TCACHE.has(ck)) return TCACHE.get(ck);
+ const S=scopeOf(sel), words=wordsOf(S); let out;
+ if(!GLOSS){ out={words:words.map(w=>Object.assign({term:w,cat:'',also:[]},termStat([w],S))).sort(byLeads)}; }
+ else { const inG=new Set(); GLOSS.terms.forEach(g=>[g.term,...g.also].forEach(f=>inG.add(nk(f))));
+  const g=GLOSS.terms.filter(t=>t.cat!=='omit').map(t=>Object.assign({term:t.term,cat:t.cat,also:t.also,link:t.link},termStat([t.term,...t.also],S)));
+  out={structure:g.filter(x=>x.cat==='structure'),modification:g.filter(x=>x.cat==='modification'),descriptor:g.filter(x=>x.cat==='descriptor'),
+   taxon:g.filter(x=>x.cat==='taxon'),omit:GLOSS.terms.filter(t=>t.cat==='omit'),
+   none:g.filter(x=>!x.cat),rest:words.filter(w=>!inG.has(w)).map(w=>Object.assign({term:w,cat:'',also:[]},termStat([w],S))).sort(byLeads)}; }
+ out.S=S; TCACHE.set(ck,out); return out;
+}
+const CATS={'structure':'structure','structures':'structure','anatomical structure':'structure','anatomical structures':'structure',
+ 'modification':'modification','modifications':'modification','structural modification':'modification','structural modifications':'modification',
+ 'descriptor':'descriptor','descriptors':'descriptor','descriptive term':'descriptor','descriptive terms':'descriptor','descriptive':'descriptor',
+ 'taxon':'taxon','taxa':'taxon','taxon name':'taxon','taxon names':'taxon','omit':'omit','omitted':'omit','delist':'omit','ignore':'omit'};
+const CAT_TITLE={structure:'Anatomical structures',modification:'Structural modifications',descriptor:'Descriptive terms',taxon:'Taxon names'};
+async function readGlossary(name,buf){
+ let rows;
+ if(/\.xlsx$/i.test(name)){ const sh=await readXlsx(buf); const s=sh.find(x=>x.rows.some(r=>r.cells.some(c=>clean(c)))); rows=s?s.rows.map(r=>r.cells):[]; }
+ else { const d=decode(buf), t=d.text.replace(/^﻿/,''); rows=parseCSV(t,sniffDelim(t.split(/\r?\n/)[0]||'')); }
+ const G={file:name,terms:[],warn:[]}, seen=new Set();
+ rows.forEach((r,i)=>{ const term=clean(r[0]); if(!term) return; if(i===0&&/^terms?$/i.test(term)) return;
+  const cr=nk(r[1]), cat=CATS[cr]||''; if(cr&&!cat) G.warn.push(`row ${i+1} (${term}): category “${clean(r[1])}” is not structure, modification, descriptive, taxon or omit`);
+  if(seen.has(nk(term))){ G.warn.push(`row ${i+1}: “${term}” is listed twice; the first row is used`); return; } seen.add(nk(term));
+  G.terms.push({term,cat,also:String(r[2]==null?'':r[2]).split(';').map(clean).filter(Boolean),link:/^https?:\/\//i.test(clean(r[3]))?clean(r[3]):'',row:i+1}); });
+ return G;
+}
+
+/* ---------------- state ---------------- */
+const KEYS=[]; let KEYID=0, KVER=0, GLOSS=null, GVER=0, KEYSET=null, MSGS=[], SET=null, LINKS=null;
+const VIEW={key:null,chosen:false,mode:'bracketed'}, WALK={start:null,hist:[]}; let READER=false;
+const baseLow=n=>n.replace(/\.(xlsx|csv|txt|tsv)$/i,'').toLowerCase();
+const outName=n=>n.replace(/\.(xlsx|csv|txt|tsv)$/i,'')+'.csv';
+const keyById=id=>KEYS.find(K=>String(K.id)===String(id));
+const keyByFile=f=>KEYS.find(K=>K.file===f);
+
+async function addFiles(list){
+ const files=[...list]; MSGS=[]; let keyset=null;
+ for(const f of files){ const buf=await f.arrayBuffer();
+  if(f.name.toLowerCase()==='keyset.csv'){ keyset=buf; continue; }
+  if(/ - citation and description\.txt$/i.test(f.name)) continue;
+  if(!/\.(xlsx|csv|txt|tsv)$/i.test(f.name)){ MSGS.push(`${f.name} was not read: only .xlsx, .csv and .txt files can be loaded.`); continue; }
+  try{ const {rows,notes}=await rowsOf(f.name,buf), K=buildKey(f.name,rows,notes);
+   if(!K.leads.length){ MSGS.push(`No couplets found in ${f.name}. A key needs three columns: lead number, statement, destination.`); continue; }
+   K.an=analyseKey(K); const at=KEYS.findIndex(x=>x.file===f.name);
+   if(at>=0){ const O=KEYS[at]; if(O.keySrc==='typed'||O.keySrc==='keyset'){ K.keyTo=O.keyTo; K.keySrc=O.keySrc; } ['title','cite','descr'].forEach(f=>{ if(O.metaTyped[f]){ K[f]=O[f]; K.metaTyped[f]=1; } }); K.notes.push('replaced an earlier copy'); KEYS[at]=K; } else KEYS.push(K);
+   if(KEYSET&&KEYSET.has(baseLow(K.file))) useKeyset(K);
+  }catch(e){ MSGS.push(`Could not read ${f.name}: ${e.message||e}.`); }
+ }
+ if(keyset) readKeyset(keyset);
+ changed();
+}
+function useKeyset(K){ const v=KEYSET.get(baseLow(K.file)); K.keyTo=v.keyTo; K.keySrc='keyset'; if(v.title) K.title=v.title; if(v.cite) K.cite=v.cite; if(v.descr) K.descr=v.descr; }
+function readKeyset(buf){
+ const t=decode(buf).text.replace(/^﻿/,''), R=parseCSV(t,sniffDelim(t.split(/\r?\n/)[0]||'')); KEYSET=new Map(); let used=0;
+ R.forEach((r,i)=>{ const f=clean(r[0]); if(!f||(i===0&&/^file$/i.test(f))) return; const tx=v=>String(v==null?'':v).replace(/\r\n?/g,'\n').trim(); KEYSET.set(baseLow(f),{keyTo:clean(r[1]),title:clean(r[2]),cite:tx(r[3]),descr:tx(r[4])}); });
+ KEYS.forEach(K=>{ if(KEYSET.has(baseLow(K.file))){ useKeyset(K); used++; } });
+ MSGS.push(`KEYSET.csv read: ${plural(KEYSET.size,'row')}; ${plural(used,'loaded key')} filled from it.`);
+}
+function changed(){ KVER++; TCACHE.clear(); autoKeyTo(); SET=setChecks(); renderKeys(); renderResults(); }
+function itemsOf(K){ return [...K.an.items,...SET.filter(x=>x.key===K.file),...LINKS.items.filter(x=>x.key===K.file)].sort((a,b)=>(a.kind==='fault'?0:1)-(b.kind==='fault'?0:1)); }
+
+/* ---------------- rendering: keys ---------------- */
+function renderKeys(){
+ el('#msgs').innerHTML=MSGS.map(m=>`<div class="warn">${esc(m)}</div>`).join('');
+ const box=el('#keyList');
+ if(!KEYS.length){ box.innerHTML='<div class="note">No keys loaded yet.</div>'; return; }
+ box.innerHTML='<div class="scroll"><table class="mini"><tr><th>file</th><th>title</th><th>This is the key to:</th><th>read</th><th></th><th></th></tr>'+KEYS.map(K=>
+  `<tr><td>${esc(K.file)}</td><td class="wrapc">${esc(K.title)||'<i>none</i>'}</td><td><input class="keyto" data-id="${K.id}" value="${esc(K.keyTo)}" aria-label="This is the key to: (${esc(K.file)})" placeholder="taxon name"></td>`+
+  `<td class="wrapc">${esc(K.notes.join('; '))}</td><td><button class="btn ghost sm" data-clean="${K.id}">Cleaned CSV</button></td>`+
+  `<td><button class="del" data-del="${K.id}" title="Remove this key" aria-label="Remove ${esc(K.file)}">×</button></td></tr>`).join('')+'</table></div>'+
+  '<div class="note" style="margin:10px 0 6px">Citation and description of each key. They are shown above the key in every view and in its PDF, and are saved in KEYSET.csv and in a text file beside the cleaned key. In an Excel key they can also be written in rows above couplet 1: “Title”, “Citation” or “Description” in the first column and the text in the second.</div>'+
+  KEYS.map(K=>`<details class="km"${KEYS.length===1?' open':''}><summary>${esc(K.file)} — ${(K.cite||'').trim()?'citation written':'no citation yet'}</summary>`+
+   `<label>Title<input class="kmeta" data-id="${K.id}" data-f="title" value="${esc(K.title)}" placeholder="Key to …"></label>`+
+   `<label>Citation<textarea class="kmeta" data-id="${K.id}" data-f="cite" rows="2" placeholder="Authors (year) Title of the key. Where it is published.">${esc(K.cite)}</textarea></label>`+
+   `<label>Description<textarea class="kmeta" data-id="${K.id}" data-f="descr" rows="4" placeholder="What the key is based on, what it covers, and why it was made.">${esc(K.descr)}</textarea></label></details>`).join('');
+}
+el('#keyList').addEventListener('input',e=>{ const t=e.target;
+ if(t.classList.contains('kmeta')){ const K=keyById(t.dataset.id); if(!K) return; K[t.dataset.f]=t.value; K.metaTyped[t.dataset.f]=1; renderResults(true); return; }
+ if(!t.classList.contains('keyto')) return; const K=keyById(t.dataset.id); if(!K) return; K.keyTo=t.value; K.keySrc='typed'; renderResults(true); });
+el('#keyList').addEventListener('click',e=>{ const t=e.target;
+ if(t.dataset.del){ const i=KEYS.findIndex(K=>String(K.id)===t.dataset.del); if(i>=0) KEYS.splice(i,1); changed(); }
+ if(t.dataset.clean){ const K=keyById(t.dataset.clean); if(K) saveText(outName(K.file),cleanedCSV(K)); } });
+
+/* ---------------- rendering: results ---------------- */
+function renderResults(fromTyping){
+ LINKS=linkSet();
+ if(!VIEW.chosen||!keyById(VIEW.key)){ const d=LINKS.top[0]||KEYS[0]; VIEW.key=d?d.id:null; }
+ renderDownloads(); renderLinks(); renderReport(); if(!fromTyping) renderTerms(); renderViews();
+}
+function renderDownloads(){
+ const on=KEYS.length?'':'disabled', B=(id,t)=>`<button class="btn ghost" id="${id}" ${on}>${t}</button>`;
+ el('#downloads').innerHTML='<div class="dl"><b>Downloads</b>'+`<button class="btn" id="dlZip" ${on}>Everything (ZIP)</button>`+'<span class="dlgrp">Files</span>'+
+  B('dlRep','Report (CSV)')+B('dlTerms','Terms (CSV)')+B('dlPaths','Paths (CSV)')+B('dlTaxa','Taxa (CSV)')+B('dlLinks','Links (CSV)')+B('dlSet','Key set (CSV)')+
+  '<div class="dlnote">The ZIP holds REPORT.csv, TERMS.csv, PATHS.csv, TAXA.csv, LINKS.csv, KEYSET.csv and, in the folder “cleaned”, a cleaned copy of every key and a text file with its citation and description, '+
+  'with KEYSET.csv there too: load that folder again later and the keys come back linked, with their citations. A single cleaned key: the “Cleaned CSV” button beside it.</div></div>';
+ if(!KEYS.length) return;
+ el('#dlZip').onclick=()=>saveBlob('key_developer_results.zip',zipFiles(zipList()));
+ el('#dlRep').onclick=()=>saveText('REPORT.csv',reportCSV()); el('#dlTerms').onclick=()=>saveText('TERMS.csv',termsCSV()); el('#dlPaths').onclick=()=>saveText('PATHS.csv',pathsCSV());
+ el('#dlTaxa').onclick=()=>saveText('TAXA.csv',taxaCSV()); el('#dlLinks').onclick=()=>saveText('LINKS.csv',linksCSV()); el('#dlSet').onclick=()=>saveText('KEYSET.csv',keysetCSV());
+}
+function renderLinks(){
+ const box=el('#linksBox'); if(!KEYS.length){ box.innerHTML='<div class="note">Load keys to see their links.</div>'; return; }
+ const L=LINKS; let h=`<div class="hl"><b>${L.top.length===1?'Top key':'Top keys'}</b> (no other key leads to ${L.top.length===1?'it':'them'}): ${L.top.length?L.top.map(K=>esc(K.file)).join(' &middot; '):'<i>none — every key is reached from another</i>'}`+
+  `<br><b>Links</b>: ${plural(L.links.length,'lead')} ${L.links.length===1?'ends':'end'} at a loaded key.</div>`;
+ if(L.links.length) h+='<div class="scroll"><table class="mini lnk"><tr><th>parent key</th><th>couplet</th><th>lead</th><th>taxon</th><th>child key</th></tr>'+
+  L.links.map(x=>`<tr><td>${esc(x.P.file)}</td><td>${esc(x.L.numText)}</td><td>${x.L.pos}</td><td>${esc(x.L.destText)}</td><td>${esc(x.Q.file)}</td></tr>`).join('')+'</table></div>';
+ if(L.items.length) h+='<div class="scroll"><table class="items mini"><tr><th>key</th><th>couplet</th><th>lead</th><th>kind</th><th>what</th><th>detail</th></tr>'+
+  L.items.map(x=>`<tr class="r${x.kind}"><td>${esc(x.key)}</td><td>${esc(x.c)}</td><td>${esc(x.l)}</td><td class="kind">${x.kind}</td><td>${esc(x.what)}</td><td class="det">${esc(x.detail)}</td></tr>`).join('')+'</table></div>';
+ box.innerHTML=h;
+}
+function itemRows(list){ return list.map(x=>`<tr class="r${x.kind}"><td>${esc(x.c)}</td><td>${esc(x.l)}</td><td class="kind">${x.kind}</td><td>${esc(x.what)}</td><td class="det">${detHTML(x)}</td></tr>`).join(''); }
+function detHTML(x){ if(!x.snip) return esc(x.detail); const i=x.detail.lastIndexOf(x.snip); return i<0?esc(x.detail):esc(x.detail.slice(0,i))+`<span class="pre">${esc(x.snip)}</span>`+esc(x.detail.slice(i+x.snip.length)); }
+function renderReport(){
+ const box=el('#reportBox'); if(!KEYS.length){ box.innerHTML='<div class="note">Load keys to see the report.</div>'; return; }
+ let h='<div class="scroll"><table class="mini"><caption>One line per key</caption><tr><th>key</th><th>title</th><th>couplets</th><th>leads</th><th>end taxa</th><th>faults</th><th>notes</th><th>rows not read</th></tr>';
+ const all=KEYS.map(K=>({K,it:itemsOf(K)}));
+ all.forEach(({K,it})=>{ const f=it.filter(x=>x.kind==='fault').length, r=it.filter(x=>x.code==='rows').length, n=it.length-f-r;
+  h+=`<tr><td>${esc(K.file)}</td><td class="wrapc">${esc(K.title)}</td><td>${K.an.couplets}</td><td>${K.an.leads}</td><td>${K.an.endTaxa}</td><td class="${f?'bad':'ok'}">${f}</td><td>${n}</td><td>${r}</td></tr>`; });
+ h+='</table></div>';
+ all.forEach(({K,it})=>{ const f=it.filter(x=>x.kind==='fault'), n=it.filter(x=>x.kind==='note'&&x.code!=='rows'), r=it.filter(x=>x.code==='rows');
+  h+=`<details class="kr" open><summary><b>${esc(K.file)}</b> — <span class="${f.length?'bad':'ok'}">${plural(f.length,'fault')}</span>, ${plural(n.length,'note')}, ${plural(r.length,'row')} not read</summary>`;
+  const T=rows=>`<div class="scroll"><table class="items mini"><tr><th>couplet</th><th>lead</th><th>kind</th><th>what</th><th>detail</th></tr>${itemRows(rows)}</table></div>`;
+  h+=`<h3 class="ncrank">Faults</h3>`+(f.length?T(f):'<div class="note">None.</div>');
+  h+=`<h3 class="ncrank">Notes</h3>`+(n.length?T(n):'<div class="note">None.</div>');
+  h+=`<h3 class="ncrank">Rows not read as leads</h3>`+(r.length?'<div class="scroll"><table class="items mini"><tr><th>row</th><th>cells</th></tr>'+r.map(x=>`<tr><td>${x.row}</td><td class="det">${esc(x.detail.replace(/^Row \d+: /,''))}</td></tr>`).join('')+'</table></div>':'<div class="note">None.</div>');
+  h+='</details>'; });
+ box.innerHTML=h;
+}
+const wiki=t=>'https://en.wikipedia.org/wiki/Special:Search?search='+encodeURIComponent(t);
+/* ---------------- terms on the way to each taxon ---------------- */
+const routeOf=p=>p.leads.map(L=>L.numText+('ab'[L.pos-1]||'('+L.pos+')')).join(' → ');
+function pathRows(sel){
+ const ck='P'+sel+'\u0001'+GVER+'\u0001'+KVER; if(TCACHE.has(ck)) return TCACHE.get(ck);
+ const S=scopeOf(sel), T=termTables(sel), cats=GLOSS?['structure','modification','descriptor','taxon'].filter(c=>T[c].length):['words'];
+ const acc=new Map();
+ cats.forEach(c=>T[c].forEach(r=>r.hit.forEach(({K,L})=>L.pix.forEach(i=>{ const k=K.id+':'+i; let a=acc.get(k); if(!a) acc.set(k,a={}); (a[c]||(a[c]=new Set())).add(r.term); }))));
+ const rows=[]; S.keys.forEach(K=>K.paths.forEach((p,i)=>{ const a=acc.get(K.id+':'+i)||{}, lists={}; cats.forEach(c=>lists[c]=[...(a[c]||[])].sort()); rows.push({key:K.file,taxon:p.taxon,route:routeOf(p),steps:p.leads.length,lists}); }));
+ const out={cats,rows,multi:S.multi,capped:S.keys.some(K=>K.pathCap)}; TCACHE.set(ck,out); return out;
+}
+const PCAT={structure:'Structures',modification:'Modifications',descriptor:'Descriptive terms',taxon:'Taxon names',words:'Words'};
+function pathsHTML(sel){
+ const P=pathRows(sel); if(!P.rows.length) return '';
+ let h=`<h3 class="ncrank">Terms on the way to each taxon <span class="h2sub">· ${plural(P.rows.length,'path')}</span></h3>`+
+  `<div class="note">One row for every way through the key, from the first couplet to an end taxon. A taxon keyed out at more than one lead has more than one row. In “Path”, 3a is the first lead of couplet 3 and 3b the second.${GLOSS?'':' Load a glossary to see the structures and descriptive terms on each path; without one, only the number of different words is shown here (PATHS.csv lists them).'}${P.capped?' Only the first 5,000 paths of a key are listed.':''}</div>`;
+ h+='<div class="scroll"><table class="terms"><tr>'+(P.multi?'<th class="name">Key</th>':'')+'<th class="name">Taxon</th><th class="name">Path</th><th>Steps</th>'+P.cats.map(c=>`<th class="name">${PCAT[c]}</th>`).join('')+'</tr>'+
+  P.rows.map(r=>'<tr>'+(P.multi?`<td class="name">${esc(r.key)}</td>`:'')+`<td class="name">${esc(r.taxon)}</td><td class="name wrapc">${esc(r.route)}</td><td>${r.steps}</td>`+
+   P.cats.map(c=>`<td class="name wrapc"><b>${r.lists[c].length}</b>${GLOSS&&r.lists[c].length?': '+esc(r.lists[c].join('; ')):''}</td>`).join('')+'</tr>').join('')+'</table></div>';
+ return h;
+}
+function pathsCSV(){ const rows=[]; let cats=null; const CN={structure:'structures',modification:'modifications',descriptor:'descriptive',taxon:'taxon_names',words:'words'};
+ KEYS.forEach(K=>{ const P=pathRows(K.id); cats=cats||P.cats; P.rows.forEach(r=>rows.push([r.key,r.taxon,r.route,r.steps].concat(P.cats.flatMap(c=>[r.lists[c].length,r.lists[c].join('; ')])))); });
+ return toCSV(['key','taxon','path','steps'].concat((cats||[]).flatMap(c=>['n_'+CN[c],CN[c]])),rows); }
+function termsTable(title,rows,showAlso){
+ return `<h3 class="ncrank">${esc(title)} <span class="h2sub">· ${plural(rows.length,'term')}</span></h3>`+(rows.length?'<div class="scroll"><table class="terms"><tr><th class="name">Term</th><th>Couplets</th><th>Leads</th><th class="name">Couplet numbers</th><th class="name">Illustrative wording</th><th>Taxa below</th><th>Paths</th></tr>'+
+  rows.map(r=>`<tr><td class="name">${esc(r.term)}<a class="wk" href="${esc(r.link||wiki(r.term))}" target="_blank" rel="noopener" title="Look this term up">W</a>${showAlso&&r.also.length?`<div class="also">also: ${esc(r.also.join('; '))}</div>`:''}</td><td>${r.couplets}</td><td>${r.leads}</td><td class="name wrapc">${esc(r.nums)}</td><td class="name wrapc ill">${esc(r.ill)}</td><td>${r.taxa}</td><td>${r.paths}</td></tr>`).join('')+'</table></div>':'<div class="note">None.</div>');
+}
+function renderTerms(){
+ const sel=el('#termKey'), prev=sel.value;
+ sel.innerHTML=KEYS.map(K=>`<option value="${K.id}">${esc(K.file)}</option>`).join('')+(KEYS.length>1?'<option value="*">All loaded keys together</option>':'');
+ if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+ el('#glosStart').disabled=!KEYS.length; el('#glosStart').textContent=GLOSS?'Glossary with new words (CSV)':'Starting glossary (CSV)';
+ el('#glosBox').innerHTML=GLOSS?`<div class="hl"><b>Glossary</b>: ${esc(GLOSS.file)} — ${plural(GLOSS.terms.length,'term')} `+
+  `(${[['structure','structures'],['modification','modifications'],['descriptor','descriptive'],['taxon','taxon names'],['omit','omitted']].map(([c,w])=>`${w}: ${GLOSS.terms.filter(t=>t.cat===c).length}`).join(', ')})`+
+  ` <button class="del" id="glosDel" title="Remove the glossary" aria-label="Remove the glossary">×</button>`+(GLOSS.warn.length?`<br><span class="tbwarn">${GLOSS.warn.map(esc).join('<br>')}</span>`:'')+'</div>':'';
+ if(GLOSS) el('#glosDel').onclick=()=>{ GLOSS=null; GVER++; renderTerms(); };
+ const box=el('#termsBox'); if(!KEYS.length){ box.innerHTML='<div class="note">Load keys to see their terms.</div>'; return; }
+ const T=termTables(sel.value);
+ box.innerHTML=(GLOSS?termsTable(CAT_TITLE.structure,T.structure,1)+(T.modification.length?termsTable(CAT_TITLE.modification,T.modification,1):'')+termsTable(CAT_TITLE.descriptor,T.descriptor,1)+
+  (T.taxon.length?termsTable(CAT_TITLE.taxon,T.taxon,1):'')+
+  (T.none.length?termsTable('Glossary terms with no category yet',T.none,1):'')+termsTable('Words not in your glossary',T.rest,0)+
+  (T.omit.length?`<details class="kr"><summary>Omitted: ${plural(T.omit.length,'term')} marked “omit” in the glossary, not counted in the tables</summary><div class="note">${T.omit.map(t=>esc(t.term)).join(' · ')}</div></details>`:'')
+  :termsTable('Every word in the statements, by number of leads',T.words,0))+pathsHTML(sel.value);
+}
+el('#termKey').onchange=()=>renderTerms();
+
+/* ---------------- reading the keys: three views ---------------- */
+const marks=a=>a.map(f=>`<span class="fmark">fault: ${esc(f)}</span>`).join('');
+function destHTML(K,L){
+ if(L.kind==='taxon'){ const x=LINKS.linkOf.get(K.id+'\u0001'+L.row); return x?`<a href="#" class="keylink" data-open="${x.Q.id}" title="Open the key to ${esc(x.Q.keyTo)}">${esc(L.destText)}</a>`:esc(L.destText); }
+ if(L.kind==='couplet') return esc(L.destText);
+ return '';
+}
+function viewBracketed(K){
+ let h='<div class="kv brk">'+viewHead(K,'Bracketed')+metaHTML(K);
+ [...K.order].sort((a,b)=>a.num-b.num).forEach(c=>{ h+=`<div class="bc">`+(c.faults.length?`<div class="cm">couplet ${esc(c.numText)}: ${marks(c.faults)}</div>`:'');
+  c.leads.forEach(L=>{ h+=`<div class="ln lead" data-c="${esc(L.numText)}" data-l="${L.pos}"><span class="lab">${esc(L.label)}</span><span class="lt">${esc(L.text)}${marks(L.faults)}</span><span class="ld${L.kind==='couplet'?' num':''}">${destHTML(K,L)}</span></div>`; });
+  h+='</div>'; });
+ return h+'</div>';
+}
+function viewIndented(K){
+ const shown=new Set(); let h='<div class="kv ind">'+viewHead(K,'Indented')+metaHTML(K);
+ const cpl=(c,d)=>{ shown.add(c.num); const cf=c.faults.filter(f=>!/never reached/.test(f));
+  if(cf.length) h+=`<div class="cm" style="--d:${d}">couplet ${esc(c.numText)}: ${marks(cf)}</div>`;
+  c.leads.forEach(L=>{ const go=L.kind==='couplet'&&K.C.has(L.target)?K.C.get(L.target):null, again=go&&shown.has(go.num);
+   h+=`<div class="ln lead" style="--d:${d}" data-c="${esc(L.numText)}" data-l="${L.pos}"><span class="lab">${esc(L.label)}</span><span class="lt">${esc(L.text)}${marks(L.faults)}</span><span class="ld">${go?(again?`see couplet ${esc(go.numText)}`:''):destHTML(K,L)}</span></div>`;
+   if(go&&!again) cpl(go,d+1); }); };
+ cpl(K.first,0);
+ const rest=[...K.order].sort((a,b)=>a.num-b.num).filter(c=>!shown.has(c.num));
+ if(rest.length){ h+='<h4>Never reached from the first couplet</h4>'; rest.forEach(c=>{ if(!shown.has(c.num)) cpl(c,0); }); }
+ return h+'</div>';
+}
+const metaHTML=K=>{ const c=(K.cite||'').trim(), d=(K.descr||'').trim(); return (c||d)?`<div class="kmshow">${c?`<div><b>Cite as:</b> ${esc(c).replace(/\n/g,'<br>')}</div>`:''}${d?`<div>${esc(d).replace(/\n/g,'<br>')}</div>`:''}</div>`:''; };
+const viewHead=(K,v)=>`<div class="kvh">${esc(K.file)}${K.title?' — '+esc(K.title):''}${clean(K.keyTo)?' · key to '+esc(clean(K.keyTo)):''} · ${v} view · ${plural(K.an.couplets,'couplet')}, ${plural(K.an.leads,'lead')}, ${plural(K.an.endTaxa,'end taxon','end taxa')}</div>`;
+function walkReset(K){ WALK.start=K.id; WALK.hist=[{k:K.id,c:K.first.num}]; }
+function walkValid(){ return WALK.hist.length&&WALK.hist.every(s=>{ const K=keyById(s.k); return K&&(s.c==null||K.C.has(s.c)); }); }
+function viewWalk(K){
+ if(WALK.start!==K.id||!walkValid()) walkReset(K);
+ const cur=WALK.hist[WALK.hist.length-1], CK=keyById(cur.k);
+ const groups=[]; WALK.hist.forEach(s=>{ const SK=keyById(s.k); let g=groups[groups.length-1]; if(!g||g.K!==SK){ g={K:SK,steps:[]}; groups.push(g); } g.steps.push(s.c!=null?SK.C.get(s.c).numText:s.res); });
+ let h=`<div class="kv walk"><div class="path">Path: ${groups.map(g=>`<b>${esc(g.K.file)}</b> ${g.steps.map(esc).join(' → ')}`).join(' &middot; ')}</div>`+(WALK.hist.length===1?metaHTML(CK):'');
+ if(cur.c!=null){ const c=CK.C.get(cur.c);
+  h+=`<div class="wc">${esc(CK.file)} · couplet ${esc(c.numText)}</div>`+(c.faults.length?`<div class="cm">${marks(c.faults)}</div>`:'');
+  c.leads.forEach(L=>{ const ok=L.kind==='taxon'||(L.kind==='couplet'&&CK.C.has(L.target));
+   h+=`<button class="leadbtn" data-l="${L.pos}"${ok?'':' aria-disabled="true"'}>${esc(L.text)}${marks(L.faults.filter(f=>/^loop/.test(f)))}${ok?'':'<span class="nodest">This lead has no destination — see the report.</span>'}</button>`; }); }
+ else { h+=`<div class="result">Result: <b>${esc(cur.res)}</b></div>`;
+  const x=LINKS.linkOf.get(CK.id+'\u0001'+cur.row); if(x) h+=`<button class="btn" id="wCont">Continue in the key to ${esc(x.name)}</button>`; }
+ h+=`<div class="bar"><button class="btn ghost" id="wBack"${WALK.hist.length>1?'':' disabled'}>Back</button><button class="btn ghost" id="wAgain">Start again</button></div></div>`;
+ return h;
+}
+function renderViews(){
+ const sel=el('#viewKey');
+ sel.innerHTML=KEYS.map(K=>`<option value="${K.id}">${esc(K.file)}${clean(K.keyTo)?' — key to '+esc(clean(K.keyTo)):''}${LINKS.top.includes(K)?' (top key)':''}</option>`).join('');
+ document.querySelectorAll('#viewSec .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===VIEW.mode));
+ el('#viewPdf').disabled=!KEYS.length; el('#viewPage').disabled=!KEYS.length;
+ const box=el('#viewBox'), K=keyById(VIEW.key);
+ if(!K){ box.innerHTML='<div class="note">Load keys to read them.</div>'; return; }
+ sel.value=String(K.id);
+ if(READER){ const t=clean(K.title)||K.file.replace(/\.[^.]+$/,''); el('#readHead').innerHTML=`<h1>${esc(t)}</h1>`; document.title=t; }
+ const mode={indented:'Indented',bracketed:'Bracketed',interactive:'Interactive'}[VIEW.mode];
+ box.innerHTML=`<div class="printonly">${esc(TOOL_NAME)} ${VERSION} · ${esc(K.file)} · ${mode} view</div>`+(VIEW.mode==='indented'?viewIndented(K):VIEW.mode==='bracketed'?viewBracketed(K):viewWalk(K));
+}
+el('#viewKey').onchange=e=>{ VIEW.key=+e.target.value; VIEW.chosen=true; renderViews(); };
+document.querySelectorAll('#viewSec .seg button').forEach(b=>b.onclick=()=>{ VIEW.mode=b.dataset.m; renderViews(); });
+el('#viewBox').addEventListener('click',e=>{
+ const a=e.target.closest('a.keylink'); if(a){ e.preventDefault(); VIEW.key=+a.dataset.open; VIEW.chosen=true; renderViews(); return; }
+ const lb=e.target.closest('.leadbtn'); if(lb){ if(lb.getAttribute('aria-disabled')==='true') return;
+  const cur=WALK.hist[WALK.hist.length-1], K=keyById(cur.k), L=K.C.get(cur.c).leads[+lb.dataset.l-1];
+  WALK.hist.push(L.kind==='couplet'?{k:K.id,c:L.target}:{k:K.id,c:null,res:L.destText,row:L.row}); renderViews(); return; }
+ const b=e.target.closest('button'); if(!b) return;
+ if(b.id==='wBack'&&WALK.hist.length>1){ WALK.hist.pop(); renderViews(); }
+ else if(b.id==='wAgain'){ WALK.hist=WALK.hist.slice(0,1); renderViews(); }
+ else if(b.id==='wCont'){ const cur=WALK.hist[WALK.hist.length-1], x=LINKS.linkOf.get(cur.k+'\u0001'+cur.row); if(x){ WALK.hist.push({k:x.Q.id,c:x.Q.first.num}); renderViews(); } }
+});
+/* Key as a web page: this page again, with the loaded keys written into it. Opened, it shows only the keys. */
+function keyPageHTML(){ const K=keyById(VIEW.key), t=clean(K.title)||K.file.replace(/\.[^.]+$/,'');
+ const data={view:{key:K.file,mode:VIEW.mode},keys:KEYS.map(k=>({file:k.file,keyTo:k.keyTo,title:k.title,cite:k.cite,descr:k.descr,rows:k.leads.map(L=>[L.label,L.raw,L.destCell,L.linkCell])}))};
+ const tag='<scr'+'ipt>', at=PAGE_SRC.indexOf(tag);
+ return (PAGE_SRC.slice(0,at)+'<scr'+'ipt type="application/json" id="embedded">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</scr'+'ipt>\n'+PAGE_SRC.slice(at)).replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(t)+'</title>'); }
+el('#viewPage').onclick=()=>{ const K=keyById(VIEW.key); if(!K) return; saveBlob(K.file.replace(/\.[^.]+$/,'')+'.html',new Blob([keyPageHTML()],{type:'text/html;charset=utf-8'})); };
+el('#viewPdf').onclick=()=>{ document.body.classList.add('printview'); window.print(); };
+window.addEventListener('afterprint',()=>document.body.classList.remove('printview'));
+
+/* ---------------- downloads ---------------- */
+const q=v=>{ const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+const toCSV=(header,rows)=>[header,...rows].map(r=>r.map(q).join(',')).join('\n')+'\n';
+const tidy=s=>String(s==null?'':s).replace(/[ \t]*[\r\n]+[ \t]*/g,' ').trim().replace(/ {2,}/g,' ');
+/* KeyBase layout: couplet number, statement, destination (+ link), no header, two rows per couplet.
+   Ends trimmed and double spaces made single; a line break inside a cell becomes one space, so each lead
+   stays on one row. Nothing else about the wording is changed. */
+function cleanedCSV(K){ return K.leads.map(L=>[L.numText,tidy(L.raw),tidy(L.destCell)].concat(K.hasLink?[tidy(L.linkCell)]:[]).map(q).join(',')).join('\n')+'\n'; }
+const reportCSV=()=>toCSV(['key','couplet','lead','kind','what','detail'],KEYS.flatMap(K=>itemsOf(K).map(x=>[K.file,x.c,x.l,x.kind,x.what,x.detail])));
+function termsCSV(){ const rows=[], sels=KEYS.map(K=>K.id).concat(KEYS.length>1?['*']:[]);
+ sels.forEach(s=>{ const T=termTables(s), name=s==='*'?'(all loaded keys)':keyById(s).file, put=(cat,list)=>list.forEach(r=>rows.push([name,cat,r.term+(r.also.length?' (also: '+r.also.join('; ')+')':''),r.couplets,r.leads,r.nums,r.ill,r.taxa,r.paths,r.link||wiki(r.term)]));
+  if(!GLOSS) put('',T.words); else { put('structure',T.structure); put('modification',T.modification); put('descriptive',T.descriptor); put('taxon',T.taxon); put('no category',T.none); put('not in glossary',T.rest); } });
+ return toCSV(['key','category','term','couplets','leads','couplet_numbers','illustrative_wording','taxa_below','paths','look_up'],rows); }
+function taxaCSV(){ const rows=[]; KEYS.forEach(K=>K.taxa.forEach((ls,t)=>{ const L=ls[0], ns=[...new Set(ls.map(x=>x.num))].sort((a,b)=>a-b).map(n=>K.C.get(n).numText);
+  rows.push([K.file,L.taxon,L.bracket,ls.length,ns.join(', '),ls.some(x=>LINKS.linkOf.has(K.id+'\u0001'+x.row))?'yes':'no']); }));
+ return toCSV(['key','taxon','bracket_name','leads','couplet_numbers','has_key'],rows); }
+const linksCSV=()=>toCSV(['parent_key','couplet','lead','taxon','child_key'],LINKS.links.map(x=>[x.P.file,x.L.numText,x.L.pos,x.L.destText,x.Q.file]));
+const keysetCSV=()=>toCSV(['file','key_to','title','citation','description'],cleanNames().map(([K,n])=>[n,clean(K.keyTo),clean(K.title),(K.cite||'').trim(),(K.descr||'').trim()]));
+function cleanNames(){ const used=new Set(); return KEYS.map(K=>{ let n=outName(K.file), b=n.replace(/\.csv$/,''), i=2; while(used.has(n.toLowerCase())) n=`${b} (${i++}).csv`; used.add(n.toLowerCase()); return [K,n]; }); }
+function zipList(){ const ks=keysetCSV();
+ return [{name:'REPORT.csv',text:reportCSV()},{name:'TERMS.csv',text:termsCSV()},{name:'PATHS.csv',text:pathsCSV()},{name:'TAXA.csv',text:taxaCSV()},{name:'LINKS.csv',text:linksCSV()},{name:'KEYSET.csv',text:ks},
+  ...cleanNames().flatMap(([K,n])=>[{name:'cleaned/'+n,text:cleanedCSV(K)},{name:'cleaned/'+n.replace(/\.csv$/,'')+' - citation and description.txt',text:aboutTXT(K,n)}]),{name:'cleaned/KEYSET.csv',text:ks}]; }
+function aboutTXT(K,n){ const f=itemsOf(K).filter(x=>x.kind==='fault').length, d=new Date(), M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ return ['Title: '+(clean(K.title)||'(none)'),'Citation: '+((K.cite||'').trim()||'(none)'),'Description: '+((K.descr||'').trim()||'(none)'),'Key to: '+(clean(K.keyTo)||'(not given)'),
+  'File: '+n+' (three columns: couplet number, statement, destination; no header row)',`Size: ${plural(K.an.couplets,'couplet')}, ${plural(K.an.leads,'lead')}, ${plural(K.an.endTaxa,'end taxon','end taxa')}`,
+  `Checked with ${TOOL_NAME} ${VERSION} on ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}: ${plural(f,'fault')}.`].join('\n')+'\n'; }
+function saveBlob(name,blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+const saveText=(name,text)=>saveBlob(name,new Blob([text],{type:'text/csv;charset=utf-8'}));
+el('#glosStart').onclick=()=>{ if(!KEYS.length) return; const sel=el('#termKey').value, S=scopeOf(sel);
+ const fresh=ws=>ws.map(w=>Object.assign({term:w},termStat([w],S))).sort(byLeads).map(r=>[r.term,'','','']);
+ if(!GLOSS){ saveText('STARTING_GLOSSARY.csv',toCSV(['term','category','also','link'],fresh(wordsOf(S)))); return; }
+ /* with a glossary loaded: the glossary as it is, then the words of the keys that are not in it yet */
+ const inG=new Set(); GLOSS.terms.forEach(g=>[g.term,...g.also].forEach(f=>inG.add(nk(f))));
+ const CW={structure:'structure',modification:'modification',descriptor:'descriptive',taxon:'taxon',omit:'omit','':''};
+ saveText('GLOSSARY.csv',toCSV(['term','category','also','link'],GLOSS.terms.map(t=>[t.term,CW[t.cat],t.also.join('; '),t.link||'']).concat(fresh(wordsOf(S).filter(w=>!inG.has(w)))))); };
+
+/* ====================== shared zip writer ====================== *
+ *  crc32 and zipFiles, copied unchanged from Checklist Cleaner v1.2:
+ *  stored entries, CRC-32, UTF-8 names (bit 11).
+ * ================================================================ */
+const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipFiles(entries){
+ const enc=new TextEncoder(), d=new Date();
+ const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ const parts=[], central=[]; let off=0;
+ entries.forEach(({name,text})=>{ const nb=enc.encode(name), data=enc.encode(text), crc=crc32(data);
+  const L=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,nb.length,2],[28,0,2]]
+   .forEach(([o,v,n])=>n===4?L.setUint32(o,v,true):L.setUint16(o,v,true));
+  parts.push(new Uint8Array(L.buffer),nb,data);
+  const Cd=new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]]
+   .forEach(([o,v,n])=>n===4?Cd.setUint32(o,v,true):Cd.setUint16(o,v,true));
+  central.push(new Uint8Array(Cd.buffer),nb); off+=30+nb.length+data.length; });
+ const cdSize=central.reduce((s,p)=>s+p.length,0), E=new DataView(new ArrayBuffer(22));
+ [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,entries.length,2],[10,entries.length,2],[12,cdSize,4],[16,off,4],[20,0,2]]
+  .forEach(([o,v,n])=>n===4?E.setUint32(o,v,true):E.setUint16(o,v,true));
+ return new Blob([...parts,...central,new Uint8Array(E.buffer)],{type:'application/zip'});
+}
+/* ====== end shared zip writer ====== */
+
+/* ---------------- wiring ---------------- */
+el('#addBtn').onclick=()=>el('#addFile').click();
+el('#addFile').onchange=async ev=>{ const f=ev.target.files; await addFiles(f); ev.target.value=''; };
+el('#glosBtn').onclick=()=>el('#glosFile').click();
+el('#glosFile').onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+ try{ GLOSS=await readGlossary(f.name,await f.arrayBuffer()); GVER++; MSGS=[]; }catch(e){ MSGS=[`Could not read the glossary ${f.name}: ${e.message||e}.`]; }
+ renderKeys(); renderTerms(); };
+el('#clearBtn').onclick=()=>{ KEYS.length=0; GLOSS=null; GVER++; KEYSET=null; MSGS=[]; VIEW.chosen=false; WALK.hist=[]; changed(); };
+/* The example: two invented keys, linked. Planted: a missing destination, a loop, an unreachable couplet,
+   a taxon named twice, leads that are not parallel, two end names one letter apart, an unclosed bracket,
+   and a word used once that is one letter from a common word. Nothing else should be reported. */
+const EX_PARENT='1,Leaves simple,2\n1,Leaves compound,4\n2,Flowers white,Alphaceae\n2,Flowers yellow,3\n3,Fruit a berry,Brontaceae\n3,Fruit a capsule,Ceraxaceae\n'+
+ '4,Stems woody,Dorvaceae\n4,Stems herbaceous,5\n5,Petals free,Zetaceae\n5,Sepals united,Alphaceae\n6,Seeds winged,Elmiaceae\n6,Seeds not winged,3\n';
+const EX_CHILD='1,Hairs present,2\n1,Hairs absent,3\n2,Spines curved,Zetus\n2,Spines straight,\n3,Petals blue,4\n3,Petals red (rarely pink,Morvia\n'+
+ '4,Leaves narrow,Tarsenia\n4,Leaves broad,5\n5,"Bracts green, longer than the petels",Tarsonia\n5,Bracts brown,6\n6,Fruits round,Quilla\n6,Fruits flat,4\n';
+el('#exBtn').onclick=async()=>{ KEYS.length=0; GLOSS=null; GVER++; KEYSET=null; VIEW.chosen=false; WALK.hist=[];
+ const enc=new TextEncoder(), mk=(n,t)=>new File([enc.encode(t)],n,{type:'text/csv'});
+ await addFiles([mk('Key to the example families.csv',EX_PARENT),mk('Zetaceae (example).csv',EX_CHILD)]); };
+el('#authorline').innerHTML=authorLineHTML();
+el('#ver').textContent=TOOL_NAME+' '+VERSION;
+/* a page saved with “Key as a web page” carries its keys: load them and show only the keys */
+(()=>{ const E=document.getElementById('embedded'); if(!E) return;
+ try{ const D=JSON.parse(E.textContent);
+  D.keys.forEach(k=>{ const K=buildKey(k.file,k.rows.map((cells,i)=>({n:i+1,cells})),[]); if(!K.leads.length) return;
+   K.keyTo=k.keyTo||''; K.keySrc='keyset'; K.title=k.title||''; K.cite=k.cite||''; K.descr=k.descr||''; K.an=analyseKey(K); KEYS.push(K); });
+  if(!KEYS.length) return; const V=keyByFile(D.view&&D.view.key); if(V){ VIEW.key=V.id; VIEW.chosen=true; } if(D.view&&D.view.mode) VIEW.mode=D.view.mode;
+  READER=true; document.body.classList.add('reader');
+  el('#footNote').textContent='This key page was made with the '+TOOL_NAME+'. It works without the internet: save the page and open it in any browser.';
+ }catch(e){ } })();
+changed();
+</script></body></html>
