@@ -2,7 +2,7 @@
 <!--
   Checklist Generator v1.0
   Copyright (C) 2026 Somaliland Biodiversity Foundation
-  Authors: Mary E. Barkworth, Ali Rezaye
+  Authors: Ali Rezaye, Mary E. Barkworth
   SPDX-License-Identifier: GPL-3.0-or-later
 
   This program is free software: you can redistribute it and/or modify
@@ -283,8 +283,8 @@ footer{margin-top:44px;border-top:2px solid var(--ink);padding-top:16px;
 </div>
 <script>
 const VERSION='v1.0';
-const AUTHORS=[{name:'Mary E. Barkworth',aff:'Somaliland Biodiversity Foundation; Utah State University',orcid:'0000-0001-9785-1538'},
- {name:'Ali Rezaye',aff:'Somaliland Biodiversity Foundation',orcid:'0009-0003-3560-4672'}];
+const AUTHORS=[{name:'Ali Rezaye',aff:'Somaliland Biodiversity Foundation',orcid:'0009-0003-3560-4672'},
+ {name:'Mary E. Barkworth',aff:'Somaliland Biodiversity Foundation; Utah State University',orcid:'0000-0001-9785-1538'}];
 const TOOL_NAME='Checklist Generator';
 const AI_LINE='Developed with assistance from Claude (Anthropic).';
 function authorLineHTML(){ return 'Software: '+AUTHORS.map(a=>`${esc(a.name)} (${esc(a.aff)}, ORCID <a href="https://orcid.org/${a.orcid}" target="_blank" rel="noopener">${a.orcid}</a>)`).join(' &middot; ')+
