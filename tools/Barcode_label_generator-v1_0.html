@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!--
+  Barcode Label Generator v1.0
+  Copyright (C) 2026 Somaliland Biodiversity Foundation
+  Authors: Ali Rezaye, Mary E. Barkworth
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barcode Label Generator — print barcode labels for specimens</title>
+<style>
+:root{--paper:#f4f1ea;--ink:#23211c;--ink-soft:#5b5852;--rule:#d6cfbe;--rule2:#e6e0d1;
+ --ui:#12556e;--ui-hi:#17698a;--ui-face:#e9e3d5;
+ --serif:Georgia,'Iowan Old Style',serif;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 24px 90px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:20px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+ color:var(--ink-soft);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,4.2vw,40px);line-height:1.06;
+ margin:0 0 10px;letter-spacing:-.01em}
+.lede{font-size:16.5px;color:var(--ink-soft);max-width:70ch;margin:0}
+.startbar{background:#eef4f7;border:1px solid #c5d8e2;border-left:4px solid var(--ui);
+ border-radius:6px;padding:12px 15px;margin:0 0 20px;font-size:13.5px;line-height:1.65}
+.startbar b{color:var(--ui)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;
+ background:var(--ui-face);box-shadow:inset 0 1px 2px #0000000d}
+.seg button{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+ background:transparent;color:#615b4d;border:0;padding:7px 12px;cursor:pointer;transition:background .12s}
+.seg button+button{border-left:1px solid #00000012}
+.seg button:hover:not(:disabled){background:#ffffff9c;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ui);color:#fff;font-weight:600}
+.seg button:disabled{opacity:.34;cursor:not-allowed}
+.seg button:focus-visible{outline:2px solid var(--ui-hi);outline-offset:2px;z-index:1}
+.btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+ background:var(--ui);color:#fff;border:0;padding:9px 14px;cursor:pointer;border-radius:7px;
+ box-shadow:0 1px 0 #00000026,inset 0 1px 0 #ffffff2e}
+.btn:hover{background:var(--ui-hi)}
+.btn:disabled,.btn:disabled:hover{opacity:.38;cursor:not-allowed;background:transparent}
+.btn.ghost{background:transparent;color:var(--ui);border:1.5px solid var(--ui);box-shadow:none}
+.btn.ghost:hover{background:#12556e14}
+.btn:focus-visible{outline:2px solid var(--ui-hi);outline-offset:2px}
+h2{font-family:var(--serif);font-size:22px;margin:34px 0 6px;font-weight:600}
+h2:first-of-type{margin-top:26px}
+.sect{font-size:14px;color:var(--ink-soft);max-width:78ch;margin:0 0 14px}
+.note{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin:6px 0 12px;line-height:1.65}
+.warn{background:#fcf1dc;border-left:3px solid #d08a2c;padding:9px 12px;font-size:13px;
+ color:#7a4f10;margin:0 0 14px;max-width:80ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin:8px 0 16px}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:right;white-space:nowrap}
+th{background:#efeade;font-weight:600}
+td.name,th.name{text-align:left;font-family:var(--serif);font-size:13px}
+caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);
+ padding-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+h1.statement{font-size:clamp(22px,3vw,30px);line-height:1.22}
+.authors{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.75}
+.authors a{color:var(--ui)}
+footer{margin-top:44px;border-top:2px solid var(--ink);padding-top:16px;
+ font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.75}
+.chk{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--ink);margin-right:10px;cursor:pointer}
+.tbprob{background:#fbe9e5;border:1px solid #d9a99c;border-left:4px solid #a3341f;border-radius:6px;padding:9px 12px;margin:8px 0;font-size:13px}
+h2 .step{color:var(--ui)}
+.dl{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:9px 12px;margin:14px 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.dlnote{font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.licence{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6;margin:6px 0 0;max-width:110ch}
+.licence a{color:inherit}
+/* ---- added for this tool: the form, the memory box, the labels and the print sheet ---- */
+[hidden]{display:none!important}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 18px;margin:6px 0 12px;max-width:940px}
+.form .wide{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.fld input[type=text],.fld input[type=number]{font-family:var(--mono);font-size:13px;padding:6px 8px;border:1px solid var(--rule);
+ border-radius:4px;background:#fff;color:var(--ink);width:100%;min-width:0}
+.fld input:focus-visible{outline:2px solid var(--ui-hi);outline-offset:1px}
+.fld.bad input{border-color:#a3341f;background:#fbe9e5}
+.fld .note{margin:0}
+.mem{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--ui);border-radius:6px;padding:10px 14px;margin:0 0 18px;font-size:14px;line-height:1.7}
+.mem b{font-family:var(--mono);font-size:13px}
+.mem .note{margin:2px 0 0}
+.pv{overflow-x:auto;background:var(--ui-face);border:1px solid var(--rule);border-radius:6px;padding:12px;margin:6px 0 6px}
+.pvin{display:flex;flex-wrap:wrap;gap:var(--g)}
+.pvin.bad .li{outline:1px dashed #a3341f}
+.lab{position:relative;flex:none;width:var(--W);height:var(--H);background:#fff;color:#000;overflow:hidden;
+ border:var(--b) solid transparent;break-inside:avoid;page-break-inside:avoid}
+.lab.cut{border-color:#8c8c8c}
+.lab .li{position:absolute;left:var(--m);top:var(--m);width:var(--iw);height:var(--ih);display:flex;flex-direction:column;align-items:center;
+ font-family:Arial,Helvetica,'Liberation Sans',sans-serif}
+.lab .l1,.lab .l2{flex:none;font-size:var(--s);line-height:1.12;white-space:nowrap;text-align:center}
+.lab .l1:empty,.lab .l2:empty{display:none}
+.lab .cd{flex:1 1 auto;min-height:0;margin:var(--gv) 0}
+.lab .cd svg{display:block;width:100%;height:100%}
+.lab .ln{flex:none;font-size:var(--n);font-weight:700;line-height:1.12;white-space:nowrap;letter-spacing:.04em}
+.probe{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.after{background:#eef4e9;border:1px solid #c3d6b8;border-left:4px solid #2f6b52;border-radius:6px;padding:10px 14px;margin:8px 0 14px;font-size:13.5px;line-height:1.7}
+.after b{font-family:var(--mono);font-size:12.5px}
+#sheet{display:none}
+.pg{display:grid;grid-template-columns:repeat(var(--cols),var(--W));grid-auto-rows:var(--H);gap:var(--g);
+ break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+.pg:last-child{break-after:auto;page-break-after:auto}
+.printhint{display:none}
+@media print{
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
+ .wrap{display:none!important}
+ #sheet{display:block}
+ #sheet:empty+.printhint{display:block;font-family:var(--serif);font-size:12pt}
+}
+</style>
+<style id="pageCss">@page{size:A4 portrait;margin:10mm}</style>
+</head>
+<body><div class="wrap">
+<header>
+ <p class="eyebrow">Barcode label generator &middot; specimen labels &middot; runs offline</p>
+ <h1 class="statement">Print sheets of barcode labels for specimens &mdash; the name of the collection above the bars, the catalogue number below &mdash; and start every new sheet where the last one ended.</h1>
+ <p class="lede">Type the name of the collection and the prefix, choose the paper, and print. Each label shows the name, a barcode and
+  the catalogue number. The barcode holds the catalogue number and nothing else. The tool remembers the last number printed, so the
+  next sheet carries on from there. Cut the labels apart and glue one to each specimen.</p>
+</header>
+<div class="startbar">
+ <b>Start here:</b> 1. Fill in the name of the collection, the prefix and the start number. 2. Choose the paper and check the
+ preview. 3. Press <b>Print labels</b>, then download the log &mdash; it is the safe copy of your numbers.
+ Nothing is uploaded; the file runs entirely in your browser.
+ <button class="btn ghost mini" id="exBtn">Try the example</button>
+</div>
+<div class="mem" id="mem">
+ <div id="memLine"></div>
+ <div class="note" id="memNote">The memory lives in this browser on this computer. The downloaded log is the safe copy: save it after
+  printing, and load it here to carry on the same numbers on another computer or in another browser.</div>
+</div>
+<div class="warn" id="storeWarn" hidden>This browser will not let the page store anything (a private window, or storage is blocked), so
+ numbers will not be remembered: download the log after each print and load it by hand next time.</div>
+
+<h2><span class="step">1</span> &middot; Text and numbers</h2>
+<div class="form">
+ <label class="fld wide" id="w_l1"><span class="lbl">Name of the collection (line 1, above the bars)</span><input type="text" id="f_l1" maxlength="160" autocomplete="off"></label>
+ <label class="fld wide" id="w_l2"><span class="lbl">Second line (optional)</span><input type="text" id="f_l2" maxlength="160" autocomplete="off"></label>
+ <label class="fld" id="w_prefix"><span class="lbl">Prefix</span><input type="text" id="f_prefix" maxlength="20" autocomplete="off" spellcheck="false">
+  <span class="note">The letters before the number, for example the acronym of the collection.</span></label>
+ <label class="fld" id="w_digits"><span class="lbl">Number of digits</span><input type="number" id="f_digits" min="0" max="15" step="1">
+  <span class="note" id="digitsNote">0 = no zeros added (EXH6014); 7 gives EXH0006014.</span></label>
+ <label class="fld" id="w_start"><span class="lbl">Start number</span><input type="text" id="f_start" inputmode="numeric" autocomplete="off">
+  <span class="note" id="startNote"></span></label>
+ <label class="fld" id="w_count"><span class="lbl">How many labels</span><input type="number" id="f_count" min="1" max="1000" step="1">
+  <span class="note" id="countNote"></span></label>
+</div>
+
+<h2><span class="step">2</span> &middot; Size and paper</h2>
+<div class="form">
+ <label class="fld" id="w_w"><span class="lbl">Label width (mm)</span><input type="number" id="f_w" min="25" step="0.5"></label>
+ <label class="fld" id="w_h"><span class="lbl">Label height (mm)</span><input type="number" id="f_h" min="10" step="0.5"></label>
+ <div class="fld"><span class="lbl">Paper</span><div class="seg" id="segPaper"><button type="button" data-v="A4">A4</button><button type="button" data-v="Letter">Letter</button></div></div>
+ <label class="fld" id="w_perRow"><span class="lbl">Labels per row</span><input type="number" id="f_perRow" min="1" step="1">
+  <span class="note" id="rowNote"></span></label>
+ <label class="fld" id="w_gap"><span class="lbl">Gap between labels (mm)</span><input type="number" id="f_gap" min="0" max="20" step="0.5">
+  <span class="note">0 = the labels touch, so one cut separates two.</span></label>
+ <label class="fld" id="w_font"><span class="lbl">Font size (pt)</span><input type="number" id="f_font" min="6" max="16" step="0.5">
+  <span class="note">For the name; made smaller if needed, never below 6 pt.</span></label>
+ <div class="fld"><span class="lbl">Cut marks</span><label class="chk"><input type="checkbox" id="f_cut"> A thin grey line around each label</label></div>
+</div>
+<p class="lbl" style="margin:18px 0 0">Preview &middot; the first six labels at true size</p>
+<div class="pv"><div class="pvin" id="pvin"></div></div>
+<div class="note" id="pvNote"></div>
+<div id="fitMsg"></div>
+
+<h2><span class="step">3</span> &middot; Print</h2>
+<p class="sect">In the print window, set the scale to <b>100%</b> (not &ldquo;Fit to page&rdquo;), untick <b>Headers and footers</b>,
+ and choose <b id="paperName">A4</b> paper. Otherwise the labels will not come out at the right size. The printed page holds only the labels.</p>
+<p class="sect">Print one page first and read one label with your barcode reader before you print many. Use plain paper of archival
+ quality, cut the labels apart and glue them on: self-adhesive paper labels tend to come off after some years.</p>
+<div id="probs"></div>
+<div class="bar"><button class="btn" id="printBtn">Print labels</button> <span class="note" id="printWhy"></span></div>
+<div class="warn" id="lowWarn" hidden></div>
+<div class="after" id="after" hidden></div>
+
+<h2><span class="step">4</span> &middot; The log</h2>
+<p class="sect">Every print adds a row to the log: the date, the prefix, the first and last number, how many labels, and the kind of barcode.
+ The memory lives in this browser on this computer; if you clear the browser&rsquo;s data, or move this file, it may be lost.
+ The downloaded log is the safe copy. To carry on the same numbers on another computer or in another browser, load the log there.
+ A print that is cancelled in the print window still counts, so numbers are never repeated; at worst a few are skipped.</p>
+<div class="bar"><button class="btn" id="dlBtn">Download the log (CSV)</button>
+ <button class="btn ghost" id="ldBtn">Load a log (CSV)&hellip;</button><input type="file" id="ldFile" accept=".csv,.txt,.tsv" hidden></div>
+<div id="ldMsg"></div>
+<div class="scroll" id="logBox"></div>
+<div class="probe" id="probe" aria-hidden="true"></div>
+<footer>
+ Each barcode holds the catalogue number as plain text and nothing else. The barcodes are Code 128, which the usual barcode
+ readers read. They are drawn by this file; nothing is fetched or uploaded. <span id="ver"></span>
+<div class="authors" id="authorline"></div>
+ <div class="licence" id="licence">© 2026 Somaliland Biodiversity Foundation. Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later): you may use, copy, change and share it; shared copies and changed versions must stay under the same licence. It comes with no warranty. Newest version, source and licence text: <a href="https://ali-rezaye.github.io/biodiversity-toolkit/" target="_blank" rel="noopener">https://ali-rezaye.github.io/biodiversity-toolkit/</a> · Problems, suggestions and questions: <a href="mailto:mary.barkworth@usu.edu">mary.barkworth@usu.edu</a></div>
+</footer>
+</div>
+<div id="sheet"></div><p class="printhint">To print labels, use the &ldquo;Print labels&rdquo; button on the page; it also records the numbers in the log.</p>
+<script>
+const VERSION='v1.0';
+const AUTHORS=[{name:'Ali Rezaye',aff:'Somaliland Biodiversity Foundation',orcid:'0009-0003-3560-4672'},
+ {name:'Mary E. Barkworth',aff:'Somaliland Biodiversity Foundation; Utah State University',orcid:'0000-0001-9785-1538'}];
+const TOOL_NAME='Barcode Label Generator';
+const AI_LINE='Developed with assistance from Claude (Anthropic).';
+function authorLineHTML(){ return 'Software: '+AUTHORS.map(a=>`${esc(a.name)} (${esc(a.aff)}, ORCID <a href="https://orcid.org/${a.orcid}" target="_blank" rel="noopener">${a.orcid}</a>)`).join(' &middot; ')+
+  ` &middot; ${TOOL_NAME} ${VERSION}<br>${AI_LINE}`; }
+const el=s=>document.querySelector(s);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ================================================================== *
+ *  Code 128, sets B and C. Pairs of digits go in set C where that
+ *  makes the barcode shorter, so that its bars can be wider; all
+ *  other characters are in set B. The shortest mix is worked out
+ *  from the end of the text backwards. Checksum: start value + sum of
+ *  position × value, mod 103. 10-module quiet zone on each side.
+ *  Each entry of the table: bar, space, bar, … widths.
+ * ================================================================== */
+const C128=('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 '+
+ '123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 '+
+ '111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 '+
+ '231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 '+
+ '141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 '+
+ '124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 '+
+ '311141 411131 211412 211214 211232 2331112').split(' ');
+/* The symbol values of a text: start (104 = set B, 105 = set C), the characters and the changes of set
+   (99 = to set C, 100 = to set B), the checksum, stop (106). */
+function c128Values(text){ const n=text.length, dg=i=>i<n&&text.charCodeAt(i)>=48&&text.charCodeAt(i)<=57;
+ for(const ch of text){ const c=ch.charCodeAt(0); if(c<32||c>126) throw new Error('Character not allowed in Code 128: '+ch); }
+ /* cB[i], cC[i] = the fewest symbols for the text from place i on, when set B or set C is in use there */
+ const cB=new Array(n+3).fill(0), cC=new Array(n+3).fill(0);
+ for(let i=n-1;i>=0;i--){ const pair=dg(i)&&dg(i+1);
+  cB[i]=Math.min(1+cB[i+1],pair?2+cC[i+2]:Infinity);
+  cC[i]=Math.min(pair?1+cC[i+2]:Infinity,2+cB[i+1]); }
+ let inC=cC[0]<cB[0]; const v=[inC?105:104]; let i=0;
+ while(i<n){ const pair=dg(i)&&dg(i+1);
+  if(inC){ if(pair&&1+cC[i+2]<=2+cB[i+1]){ v.push(+text.substr(i,2)); i+=2; } else { v.push(100); inC=false; } }
+  else if(pair&&2+cC[i+2]<1+cB[i+1]){ v.push(99); inC=true; }
+  else { v.push(text.charCodeAt(i)-32); i++; } }
+ let sum=v[0]; for(let k=1;k<v.length;k++) sum+=k*v[k]; v.push(sum%103,106); return v; }
+/* width of the whole barcode in modules, quiet zones included */
+const c128Modules=text=>{ try{ return (c128Values(text).length-1)*11+13+20; }catch(e){ return 1e9; } };
+function c128SVG(text){ const v=c128Values(text);
+ let x=10,d=''; for(const k of v){ const w=C128[k]; for(let j=0;j<w.length;j++){ const m=+w[j]; if(!(j&1)) d+=`M${x} 0h${m}v1h${-m}z`; x+=m; } }
+ const M=x+10;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M} 1" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="${M}" height="1" fill="#fff"/><path d="${d}"/></svg>`; }
+
+/* ================================================================== *
+ *  Settings, memory and the log
+ * ================================================================== */
+const PAPER={A4:{w:210,h:297,css:'A4'},Letter:{w:215.9,h:279.4,css:'letter'}};
+const PM=10;      /* page margin, mm */
+const LM=1.0;     /* blank margin inside each label, mm */
+const BW=0.2;     /* cut-mark line, mm; kept (invisible) when cut marks are off so the layout never moves */
+const GV=0.4;     /* space above and below the bars, mm */
+const MINBAR=4;   /* the bars are never lower than this, mm */
+const MINPT=6;    /* the text is never smaller than this, pt */
+const SLACK=0.4;  /* the fit test uses a box this much narrower (mm) than the printed one */
+/* narrowest barcode bar, mm: 1/75, 1/100, 1/120 and 1/150 inch = whole printer dots at 600 dpi; the widest that fits is used */
+const BARX=[0.3387,0.254,0.2117,0.1693];
+const KEY='blg1.';
+const DEF={l1:'',l2:'',prefix:'',digits:'0',start:'1',count:'54',code:'c128',w:'50',h:'15',paper:'A4',perRow:'3',gap:'0',font:'7',cut:true};
+const FIELDS=['l1','l2','prefix','digits','start','count','w','h','perRow','gap','font'];
+let STORE_OK=false;
+try{ const t=KEY+'test'; window.localStorage.setItem(t,'1'); window.localStorage.removeItem(t); STORE_OK=true; }catch(e){ STORE_OK=false; }
+function sget(k){ if(!STORE_OK) return null; try{ return window.localStorage.getItem(KEY+k); }catch(e){ return null; } }
+function sset(k,v){ if(!STORE_OK) return; try{ window.localStorage.setItem(KEY+k,v); }catch(e){ STORE_OK=false; showStore(); } }
+function showStore(){ el('#storeWarn').hidden=STORE_OK; }
+let F={...DEF};
+try{ const s=JSON.parse(sget('form')||'null'); if(s&&typeof s==='object') for(const k in DEF) if(s[k]!=null) F[k]=typeof DEF[k]==='boolean'?!!s[k]:String(s[k]); }catch(e){}
+if(!PAPER[F.paper]) F.paper='A4'; F.code='c128';
+let LOG=[];
+const goodRow=r=>r&&typeof r==='object'&&typeof r.prefix==='string'&&Number.isSafeInteger(r.first)&&Number.isSafeInteger(r.last)&&r.last>=r.first;
+try{ const s=JSON.parse(sget('log')||'[]'); if(Array.isArray(s)) LOG=s.filter(goodRow); }catch(e){}
+const saveForm=()=>sset('form',JSON.stringify(F));
+const saveLog=()=>sset('log',JSON.stringify(LOG));
+const keyOf=p=>String(p).trim().toUpperCase();
+/* The last print of a prefix is the log row with the highest last number among the rows of that prefix
+   (capitals ignored); if two rows have the same last number, the one later in the log. Its form is the prefix
+   as that row spells it, and its digits — or, if it has none, the digits of the row with the next highest
+   last number that has them (null: the log does not say). No decision depends on a date or on row order. */
+function rowsOf(prefix){ const k=keyOf(prefix);
+ return LOG.map((r,i)=>({r,i})).filter(x=>keyOf(x.r.prefix)===k).sort((a,b)=>b.r.last-a.r.last||b.i-a.i).map(x=>x.r); }
+function lastFor(prefix){ return rowsOf(prefix)[0]||null; }
+function formOf(prefix){ const rs=rowsOf(prefix); if(!rs.length) return null; const d=rs.find(r=>Number.isInteger(r.digits));
+ return {row:rs[0],prefix:rs[0].prefix,digits:d?d.digits:null}; }
+/* the last catalogue number printed, written in the form of the last print */
+function lastText(f,d){ return fmt(f.row.last,f.prefix,f.digits!=null?f.digits:d); }
+let AUTO_DIG=null;   /* the note under the digits box after the tool set it from the log */
+function setDigitsFromLog(f){ if(f.digits==null) return; const cur=el('#f_digits').value.trim();
+ if(!/^\d+$/.test(cur)||+cur!==f.digits){ el('#f_digits').value=String(f.digits);
+  AUTO_DIG={key:keyOf(f.prefix),d:f.digits,text:`Set to ${f.digits}, as in the last ${f.prefix||'(no prefix)'} print.`}; } }
+/* Whenever the start number is taken from the log, the digits come from the last print too;
+   with letters=true the prefix box also takes the last print's spelling. */
+function applyFromLog(prefix,letters){ const f=formOf(prefix); if(!f) return false;
+ if(letters) el('#f_prefix').value=f.prefix;
+ el('#f_start').value=String(f.row.last+1); setDigitsFromLog(f);
+ return true; }
+function fmt(n,prefix,digits){ let s=String(n); if(digits>0) s=s.padStart(digits,'0'); return prefix+s; }
+function nowStr(){ const d=new Date(), p=x=>String(x).padStart(2,'0');
+ return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+const codeName=()=>'Code 128';
+
+/* ---------------- reading and checking the form ---------------- */
+let V={}, PROBS=[], L=null;
+function readForm(){ for(const k of FIELDS) F[k]=el('#f_'+k).value; F.cut=el('#f_cut').checked; }
+function writeForm(){ for(const k of FIELDS) el('#f_'+k).value=F[k]; el('#f_cut').checked=!!F.cut; setSeg('#segPaper',F.paper); }
+function setSeg(id,v){ document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')); }
+function check(){ const P=[], bad=new Set();
+ const int=(k,lo,hi,name)=>{ const s=String(F[k]).trim();
+  if(!/^\d+$/.test(s)||+s<lo||+s>hi){ P.push(`${name}: a whole number from ${lo} to ${hi.toLocaleString('en')}.`); bad.add(k); return null; } return +s; };
+ const num=(k,lo,hi,name)=>{ const s=String(F[k]).trim(), x=Number(s);
+  if(s===''||!isFinite(x)||x<lo||x>hi){ P.push(`${name}: a number from ${lo} to ${+hi.toFixed(1)}.`); bad.add(k); return null; } return x; };
+ const v={paper:F.paper,code:F.code,cut:!!F.cut,l1:F.l1.trim(),l2:F.l2.trim(),prefix:F.prefix.trim()};
+ if(/[^\x20-\x7e]/.test(v.prefix)){ P.push('Prefix: use plain letters (A–Z), digits and signs such as - . / _ — no accents or special characters, which a barcode cannot hold.'); bad.add('prefix'); }
+ v.digits=int('digits',0,15,'Number of digits'); v.start=int('start',0,999999999999,'Start number'); v.count=int('count',1,1000,'How many labels');
+ const pp=PAPER[F.paper], PW=pp.w-2*PM, PH=pp.h-2*PM;
+ v.w=num('w',25,PW-0.5,'Label width (mm)'); v.h=num('h',10,PH-1,'Label height (mm)'); v.gap=num('gap',0,20,'Gap between labels (mm)');
+ v.font=num('font',MINPT,16,'Font size (pt)'); v.perRow=int('perRow',1,99,'Labels per row');
+ if(v.w!=null&&v.gap!=null){ v.maxCols=Math.max(1,Math.floor((PW-0.5+v.gap)/(v.w+v.gap)));
+  if(v.perRow!=null&&v.perRow>v.maxCols){ P.push(`Labels per row: at most ${v.maxCols} labels ${v.w} mm wide fit across ${F.paper} paper with a ${v.gap} mm gap.`); bad.add('perRow'); } }
+ if(v.h!=null&&v.gap!=null) v.rows=Math.max(1,Math.floor((PH-1+v.gap)/(v.h+v.gap)));
+ v.okNums=v.digits!=null&&v.start!=null&&v.count!=null&&!bad.has('prefix');
+ if(v.okNums){ v.first=fmt(v.start,v.prefix,v.digits); v.lastNum=v.start+v.count-1; v.last=fmt(v.lastNum,v.prefix,v.digits); }
+ for(const k of FIELDS){ const w=el('#w_'+k); if(w) w.classList.toggle('bad',bad.has(k)); }
+ V=v; PROBS=P; }
+
+/* ---------------- one label ---------------- */
+/* From the top: line 1, line 2 (if any), the bars, the catalogue number. The bars take the height that is left. */
+function labelHTML(num,lay){ let code=''; try{ code=c128SVG(num); }catch(e){}
+ return `<div class="lab${lay.cut?' cut':''}"><div class="li"><div class="l1">${esc(V.l1)}</div><div class="l2">${esc(V.l2)}</div>`+
+  `<div class="cd" style="width:${(c128Modules(num)*lay.X).toFixed(3)}mm">${code}</div><div class="ln">${esc(num)}</div></div></div>`; }
+function setVars(node,lay,slack){ const s=node.style, mm=x=>x.toFixed(3)+'mm';
+ s.setProperty('--W',mm(lay.W)); s.setProperty('--H',mm(lay.H)); s.setProperty('--b',mm(BW)); s.setProperty('--m',mm(LM));
+ s.setProperty('--iw',mm(Math.max(0,lay.iw-(slack||0)))); s.setProperty('--ih',mm(lay.ih)); s.setProperty('--gv',mm(GV));
+ s.setProperty('--s',lay.s+'pt'); s.setProperty('--n',lay.n+'pt'); s.setProperty('--g',mm(lay.g)); s.setProperty('--cols',lay.cols); }
+const barHeight=node=>node.querySelector('.cd').getBoundingClientRect().height*25.4/96;
+/* Does it fit? '' = yes; otherwise the part that is too wide (l1, l2, ln) or 'low' (no room left for the bars). */
+function fitsProbe(probe){ const li=probe.querySelector('.li'), box=li.getBoundingClientRect(), rg=document.createRange();
+ for(const c of li.querySelectorAll('.l1,.l2,.ln')){ if(!c.textContent) continue; rg.selectNodeContents(c); if(rg.getBoundingClientRect().width>box.width+0.01) return c.className; }
+ return barHeight(probe)>=MINBAR-0.01?'':'low'; }
+/* Work out the label: the widest bars that fit across, then the largest text (from the chosen size down to 6 pt)
+   that leaves bars at least 4 mm high. */
+function layout(){ const v=V; if(v.w==null||v.h==null||v.font==null||v.gap==null||!v.okNums) return null;
+ const W=v.w, H=v.h, iw=W-2*BW-2*LM, ih=H-2*BW-2*LM, longest=c128Modules(v.last)>=c128Modules(v.first)?v.last:v.first;
+ const base={W,H,iw,ih,g:v.gap,cols:v.perRow||1,code:'c128',cut:v.cut}, X=BARX.find(x=>c128Modules(longest)*x<=iw+1e-9);
+ if(!X||ih<MINBAR) return {...base,ok:false,why:!X?'wide':'low',s:MINPT,n:MINPT+0.5,X:X||BARX[BARX.length-1],bh:0};
+ const probe=el('#probe'), sizes=[]; for(let s=v.font;s>MINPT+1e-9;s-=0.5) sizes.push(+s.toFixed(2)); sizes.push(MINPT);
+ let why='low', last=null;
+ for(const s of sizes){ const lay={...base,X,s,n:s+0.5}; probe.innerHTML=labelHTML(longest,lay); setVars(probe,lay,SLACK);
+  const w=fitsProbe(probe); lay.bh=barHeight(probe); if(!w) return {...lay,ok:true}; why=w; last=lay; }
+ return {...last,ok:false,why}; }
+
+/* ---------------- drawing the page ---------------- */
+function render(){ el('#lowWarn').hidden=true; readForm(); check(); L=layout(); const v=V;
+ setSeg('#segPaper',F.paper); el('#paperName').textContent=F.paper;
+ el('#pageCss').textContent=`@page{size:${PAPER[F.paper].css} portrait;margin:${PM}mm}`;
+ // numbers
+ const f=formOf(v.prefix), lr=f&&f.row, lt=f?lastText(f,v.digits||0):'';
+ const sameForm=!f||(f.prefix===v.prefix&&(f.digits==null||v.digits==null||f.digits===v.digits));
+ el('#startNote').textContent=lr&&v.start!=null?(v.start===lr.last+1?(sameForm?'Carries on from the last print.':
+   `The next number, but written differently from the last print (${lt}).`):
+  v.start<=lr.last?`At or below the last number printed (${lt}).`:`The last print ended at ${lt}; this leaves a gap.`):'';
+ el('#countNote').textContent=v.okNums?(v.count===1?v.first:`${v.first} to ${v.last}`):'';
+ const dn=[]; if(AUTO_DIG&&AUTO_DIG.key===keyOf(v.prefix)&&AUTO_DIG.d===v.digits) dn.push(AUTO_DIG.text);
+ if(v.okNums&&v.digits>0&&String(v.lastNum).length>v.digits) dn.push(`${v.lastNum} has more than ${v.digits} digits; it is printed in full.`);
+ el('#digitsNote').textContent=dn.length?dn.join(' '):'0 = no zeros added (EXH6014); 7 gives EXH0006014.';
+ // rows and pages
+ if(v.maxCols&&v.rows&&v.perRow&&v.count){ const per=Math.min(v.perRow,v.maxCols)*v.rows, pages=Math.ceil(v.count/per);
+  el('#rowNote').textContent=`Up to ${v.maxCols} fit across. ${Math.min(v.perRow,v.maxCols)} × ${v.rows} rows = ${per} labels on each ${F.paper} page; this print fills ${pages} page${pages>1?'s':''}.`; }
+ else el('#rowNote').textContent='';
+ // preview
+ const pv=el('#pvin');
+ if(L&&v.okNums){ const nums=[]; for(let i=0;i<Math.min(6,v.count);i++) nums.push(fmt(v.start+i,v.prefix,v.digits));
+  pv.innerHTML=nums.map(x=>labelHTML(x,L)).join(''); setVars(pv,L,0); pv.classList.toggle('bad',!L.ok);
+  el('#pvNote').textContent=L.ok?`Text ${L.s} pt, number ${L.n} pt, bars ${L.bh.toFixed(1)} mm high, narrowest bar ${L.X.toFixed(2)} mm`+
+   (L.s<v.font?` — the text was made smaller than the ${v.font} pt you chose, so that it fits.`:'.')+
+   ' On most screens 1 mm here is close to 1 mm on paper.':''; }
+ else { pv.innerHTML='<span class="note">Fill in the form to see the labels.</span>'; el('#pvNote').textContent=''; }
+ let fit='';
+ if(L&&!L.ok){ const part={l1:'Line 1',l2:'Line 2',ln:'The catalogue number'}[L.why];
+  fit=`<div class="tbprob"><b>The label does not fit</b> at ${v.w} × ${v.h} mm, even with ${MINPT} pt text, the smallest the tool will print. `+
+   (L.why==='wide'?'The barcode of this catalogue number is wider than the label. Make the label wider, or use a shorter prefix or fewer digits.':
+    L.why==='low'?`There is not enough height left for bars ${MINBAR} mm high. Make the label higher, or leave the second line empty.`:
+    `${part} is too long for the width of the label. Shorten it, or make the label wider.`)+'</div>'; }
+ el('#fitMsg').innerHTML=fit;
+ el('#probs').innerHTML=PROBS.length?'<div class="tbprob">'+PROBS.map(esc).join('<br>')+'</div>':'';
+ const ok=!PROBS.length&&L&&L.ok;
+ el('#printBtn').disabled=!ok;
+ el('#printWhy').textContent=PROBS.length?'Fix the problems above first.':!L?'':!L.ok?'The label does not fit; see the preview.':
+  `${v.count} label${v.count>1?'s':''}: ${v.count===1?v.first:v.first+' to '+v.last}`;
+ renderMem(); renderLog(); saveForm(); }
+let TMR=0; function schedule(){ clearTimeout(TMR); TMR=setTimeout(render,60); }
+function renderMem(){ const v=V, f=formOf(v.prefix), d=f&&f.digits!=null?f.digits:(v.digits!=null?v.digits:0); let h;
+ if(f) h=`Last printed <b>${esc(lastText(f,d))}</b> &mdash; next <b>${esc(fmt(f.row.last+1,f.prefix,d))}</b>`;
+ else h=v.prefix?`Nothing printed yet with the prefix <b>${esc(v.prefix)}</b> in this browser.`:'Nothing printed yet without a prefix in this browser.';
+ const others=[], seen=new Set([keyOf(v.prefix)]);
+ for(const r of [...LOG].reverse()){ const k=keyOf(r.prefix); if(seen.has(k)) continue; seen.add(k); const x=formOf(r.prefix);
+  others.push(`${esc(x.prefix||'(no prefix)')}: next ${esc(fmt(x.row.last+1,x.prefix,x.digits!=null?x.digits:0))}`); }
+ if(others.length) h+=`<div class="note">Other prefixes in the log &mdash; ${others.slice(0,6).join(' &middot; ')}${others.length>6?' &hellip;':''}</div>`;
+ el('#memLine').innerHTML=h; showStore(); }
+function renderLog(){ el('#dlBtn').disabled=!LOG.length;
+ if(!LOG.length){ el('#logBox').innerHTML='<p class="note">The log is empty.</p>'; return; }
+ const rows=[...LOG].reverse().slice(0,12);
+ el('#logBox').innerHTML=`<table><caption>The log &middot; ${LOG.length} row${LOG.length>1?'s':''}${LOG.length>12?', newest 12 shown':''}</caption>`+
+  '<tr><th class="name">Date</th><th class="name">Prefix</th><th>First</th><th>Last</th><th>Count</th><th class="name">Code</th></tr>'+
+  rows.map(r=>`<tr><td class="name">${esc(r.date)}</td><td class="name">${esc(r.prefix)}</td><td>${r.first}</td><td>${r.last}</td><td>${r.count}</td><td class="name">${esc(r.code)}</td></tr>`).join('')+'</table>'; }
+
+/* ---------------- printing ---------------- */
+function tryPrint(){ render(); if(el('#printBtn').disabled) return; const v=V, f=formOf(v.prefix), lr=f&&f.row;
+ const parts=[], btns=[], fd=f&&f.digits!=null?f.digits:v.digits;
+ if(lr&&v.start<=lr.last){
+  let rep=0; const rs=LOG.filter(r=>keyOf(r.prefix)===keyOf(v.prefix));
+  for(let x=v.start;x<=v.lastNum;x++) if(rs.some(r=>x>=r.first&&x<=r.last)) rep++;
+  parts.push(`<b>Check the start number.</b> ${esc(v.first)} is at or below the last number printed with this prefix, `+
+   `${esc(lastText(f,fd))}. `+(rep?`${rep} of these ${v.count} numbers ${rep>1?'were':'was'} printed before; printing again gives two specimens the same number.`:
+   'The log shows none of these numbers printed before, but they are lower than the last one printed.'));
+  btns.push(`<button class="btn ghost" id="useNext">Start at ${esc(fmt(lr.last+1,f.prefix,fd))} instead</button>`); }
+ const dL=!!f&&f.prefix!==v.prefix, dZ=!!f&&f.digits!=null&&f.digits!==v.digits;
+ if(dL||dZ){
+  parts.push(`<b>${dL&&dZ?'Check the letters and the zeros.':dL?'Check the letters.':'Check the zeros.'}</b> `+
+   `The last ${esc(f.prefix?f.prefix+' labels':'labels without a prefix')} were printed as ${esc(lastText(f,fd))}. `+
+   `This print would give ${esc(v.first)}, a different form of catalogue number.`);
+  btns.push(`<button class="btn ghost" id="useForm">Use the earlier form</button>`); }
+ if(!parts.length){ doPrint(); return; }
+ el('#lowWarn').innerHTML=parts.map(t=>`<div style="margin:0 0 6px">${t}</div>`).join('')+
+  `<div class="bar" style="margin:10px 0 0"><button class="btn" id="anyway">Print anyway</button> ${btns.join(' ')}</div>`;
+ el('#lowWarn').hidden=false;
+ el('#anyway').onclick=()=>{ el('#lowWarn').hidden=true; doPrint(); };
+ if(el('#useNext')) el('#useNext').onclick=()=>{ el('#lowWarn').hidden=true; applyFromLog(v.prefix,true); render(); };
+ if(el('#useForm')) el('#useForm').onclick=()=>{ el('#lowWarn').hidden=true; el('#f_prefix').value=f.prefix; setDigitsFromLog(f); render(); };
+}
+function doPrint(){ const v=V, lay=L; if(!lay||!lay.ok||PROBS.length) return;
+ const cols=v.perRow, per=cols*v.rows, sheet=el('#sheet'); let h='';
+ for(let p=0;p<v.count;p+=per){ h+='<div class="pg">';
+  for(let i=p;i<Math.min(v.count,p+per);i++) h+=labelHTML(fmt(v.start+i,v.prefix,v.digits),lay); h+='</div>'; }
+ sheet.innerHTML=h; setVars(sheet,{...lay,cols},0);
+ const row={date:nowStr(),prefix:v.prefix,first:v.start,last:v.lastNum,count:v.count,code:codeName(v.code),digits:v.digits};
+ LOG.push(row); saveLog();
+ el('#f_start').value=String(v.lastNum+1); render();
+ el('#after').innerHTML=`Sent <b>${esc(v.first)}</b> to <b>${esc(v.last)}</b> (${v.count} label${v.count>1?'s':''}) to the printer and added them to the log. `+
+  `Next: <b>${esc(fmt(v.lastNum+1,v.prefix,v.digits))}</b>. `+(STORE_OK?'Save the log now; it is the safe copy of your numbers.':
+  'This browser will forget these numbers when the page is closed: download the log now.')+
+  ` <button class="btn" id="afterDl" style="margin-left:6px">Download the log (CSV)</button>`;
+ el('#after').hidden=false; el('#afterDl').onclick=downloadLog;
+ try{ window.print(); }catch(e){} }
+window.addEventListener('afterprint',()=>setTimeout(()=>{ el('#sheet').innerHTML=''; },0));
+
+/* ---------------- the log as CSV ---------------- */
+const csvCell=x=>{ const s=String(x==null?'':x); return /[",\r\n;]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+function logCSV(){ return ['date,prefix,first_number,last_number,count,code_type,digits',
+ ...LOG.map(r=>[r.date,r.prefix,r.first,r.last,r.count,r.code,r.digits!=null?r.digits:''].map(csvCell).join(','))].join('\r\n')+'\r\n'; }
+function downloadLog(){ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([logCSV()],{type:'text/csv;charset=utf-8'}));
+ a.download='barcode_label_log_'+nowStr().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+function parseCSV(t){ const first=(t.split(/\r?\n/)[0]||''), cnt=c=>first.split(c).length;
+ const sep=cnt(';')>cnt(',')&&cnt(';')>cnt('\t')?';':cnt('\t')>cnt(',')?'\t':',';
+ const rows=[]; let row=[], f='', q=false;
+ for(let i=0;i<t.length;i++){ const c=t[i];
+  if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+  else if(c==='"') q=true; else if(c===sep){ row.push(f); f=''; }
+  else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+  else f+=c; }
+ if(f!==''||row.length){ row.push(f); rows.push(row); }
+ return rows.filter(r=>r.some(x=>x.trim()!=='')); }
+function loadLog(text,name){ const msg=s=>{ el('#ldMsg').innerHTML=s; };
+ const rows=parseCSV(text.replace(/^﻿/,''));
+ const head=(rows[0]||[]).map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,'')), ix=k=>head.indexOf(k);
+ const iD=ix('date'),iP=ix('prefix'),iF=ix('firstnumber'),iL=ix('lastnumber'),iC=ix('count'),iT=ix('codetype'),iG=ix('digits');
+ if(iP<0||iF<0||iL<0){ msg(`<div class="tbprob">${esc(name)} is not a log from this tool: it needs the columns prefix, first_number and last_number.</div>`); return; }
+ const cell=(r,i)=>i>=0&&r[i]!=null?String(r[i]).trim():'';
+ /* the same print: same prefix (capitals ignored), first and last number; the date is not part of it */
+ const same=r=>[keyOf(r.prefix),r.first,r.last].join('|'), have=new Map(LOG.map(r=>[same(r),r])), got=[]; let added=0, skipped=0, filled=0;
+ for(const r of rows.slice(1)){ const a=cell(r,iF), b=cell(r,iL);
+  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||+b<+a||!Number.isSafeInteger(+b)){ skipped++; continue; }
+  const g=cell(r,iG), c=cell(r,iC);
+  const row={date:cell(r,iD),prefix:cell(r,iP),first:+a,last:+b,count:/^\d+$/.test(c)?+c:(+b-+a+1),code:cell(r,iT),digits:/^\d+$/.test(g)?+g:null};
+  got.push(row); const old=have.get(same(row));
+  if(!old){ have.set(same(row),row); LOG.push(row); added++; }
+  else if(!Number.isInteger(old.digits)&&Number.isInteger(row.digits)){ old.digits=row.digits; filled++; } }
+ if(!got.length){ msg(`<div class="tbprob">${esc(name)} holds no usable rows.</div>`); return; }
+ saveLog();
+ let pfx=el('#f_prefix').value.trim(), note='';
+ if(!got.some(r=>keyOf(r.prefix)===keyOf(pfx))){
+  /* the form's prefix is not in the file: take the prefix of the file's last row (the tool writes rows in print order) */
+  const keys=[...new Set(got.map(r=>keyOf(r.prefix)))]; pfx=formOf(got[got.length-1].prefix).prefix;
+  applyFromLog(pfx,true);
+  const others=keys.filter(k=>k!==keyOf(pfx)).map(k=>formOf(k).prefix||'(no prefix)');
+  note=` The prefix is now ${esc(pfx||'(none)')}`+(others.length?`, from the last row of the file; it also holds ${esc(others.join(', '))}.`:'.'); }
+ else applyFromLog(pfx);
+ const f=formOf(pfx); render();
+ msg(`<div class="after">Loaded ${esc(name)}: ${got.length} row${got.length>1?'s':''}, ${added} new${filled?`, digits filled in for ${filled} row${filled>1?'s':''} already in the log`:''}`+
+  `${skipped?`, ${skipped} unreadable row${skipped>1?'s':''} skipped`:''}.${note} `+
+  `The highest number for ${esc(f.prefix||'(no prefix)')} is ${f.row.last}, so the next label is <b>${esc(fmt(f.row.last+1,f.prefix,f.digits!=null?f.digits:(V.digits||0)))}</b>.</div>`); }
+
+/* ---------------- wiring ---------------- */
+document.querySelectorAll('.form input').forEach(i=>i.addEventListener(i.type==='checkbox'?'change':'input',()=>{
+ if(i.id==='f_w'||i.id==='f_gap') autoCols(); schedule(); }));
+function autoCols(){ readForm(); check(); if(V.maxCols) el('#f_perRow').value=String(V.maxCols); }
+el('#f_prefix').addEventListener('input',()=>applyFromLog(el('#f_prefix').value));
+el('#f_prefix').addEventListener('change',()=>{ applyFromLog(el('#f_prefix').value); render(); });
+el('#f_digits').addEventListener('input',()=>{ AUTO_DIG=null; });
+document.querySelectorAll('#segPaper button').forEach(b=>b.onclick=()=>{ F.paper=b.dataset.v; autoCols(); render(); });
+el('#printBtn').onclick=tryPrint;
+el('#dlBtn').onclick=downloadLog;
+el('#ldBtn').onclick=()=>el('#ldFile').click();
+el('#ldFile').onchange=ev=>{ const f=ev.target.files[0]; if(!f) return; const rd=new FileReader();
+ rd.onload=()=>{ loadLog(String(rd.result),f.name); ev.target.value=''; }; rd.onerror=()=>alert('Could not read '+f.name); rd.readAsText(f); };
+/* the example: an invented collection, so that nobody prints real catalogue numbers by mistake */
+el('#exBtn').onclick=()=>{ const set={l1:'EXAMPLE HERBARIUM',l2:'Example University (EXH)',prefix:'EXH',digits:'7',start:'6011',count:'54'};
+ for(const k in set) el('#f_'+k).value=set[k]; AUTO_DIG=null; autoCols(); render(); };
+el('#authorline').innerHTML=authorLineHTML();
+el('#ver').textContent=TOOL_NAME+' '+VERSION;
+writeForm();
+applyFromLog(F.prefix);
+render();
+window.BLG={c128Values,c128SVG,layout:()=>L,render};
+</script></body></html>
